@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="panel"><h3 style="margin-top:0">Reparto del 100% del pago del anunciante</h3>
+{% if not cur %}<div class="flash error">No hay una distribución válida: el sitio muestra «Distribución en configuración».</div>{% endif %}
+<form method="post">{{ m.csrf() }}
+  {% for k, lbl in [('worker','Trabajador'),('company','Empresa'),('referral','Invitación (si no hay referente → empresa)'),('admins','Administradores'),('security','Seguridad'),('game','Fondo del Mar (juego)')] %}
+  {% set cv = (cur|selectattr('key','equalto',k)|list|first) if cur else none %}
+  <div class="field"><label class="f" for="p-{{ k }}">{{ lbl }} (%)</label><input class="inp" id="p-{{ k }}" name="pct__{{ k }}" value="{{ '%g' % (cv['bp']/100) if cv else '' }}" style="width:120px" /></div>{% endfor %}
+  <div class="field"><label class="f" for="d-note">Nota del cambio</label><input class="inp" id="d-note" name="note" maxlength="200" /></div>
+  <p class="hint">Deben sumar exactamente 100%. Se crea una versión nueva; las campañas ya creadas conservan el reparto con el que nacieron.</p>
+  <button class="btn btn-gold" type="submit">Publicar nueva versión</button></form></div>
+<div class="panel mt"><h3 style="margin-top:0">Versiones</h3><table class="tbl"><tbody>{% for v in versions %}<tr><td>#{{ v['id'] }}{% if v['active'] %} <span class="tag" style="color:var(--green)">vigente</span>{% endif %}</td><td>{{ v['created_at']|dt }}</td><td>{{ v['username'] }}</td><td>{% for i in vitems[v['id']] %}{{ i['key'] }} {{ i['bp']|pct }}{{ ' · ' if not loop.last }}{% endfor %}</td><td>{{ v['note'] }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

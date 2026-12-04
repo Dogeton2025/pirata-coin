@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="panel"><p class="hint">Precio en USD que paga el anunciante por acción. Desmarca «activa» para deshabilitar una acción. Cada cambio queda en el historial; las campañas ya creadas conservan su precio.</p>
+<form method="post">{{ m.csrf() }}<table class="tbl"><thead><tr><th>Red</th><th>Acción</th><th>Precio USD</th><th>Activa</th></tr></thead><tbody>
+{% for r in rows %}{% set k = r['platform'] ~ '__' ~ r['action'] %}<tr><td data-l="Red">{{ r['platform']|plat }}</td><td data-l="Acción"><input class="inp" name="label__{{ k }}" value="{{ r['label'] }}" /></td>
+<td data-l="Precio"><input class="inp" name="price__{{ k }}" value="{{ (r['price']/1000000)|string if r['price'] % 1000 else '%g' % (r['price']/1000000) }}" style="width:110px" /></td>
+<td data-l="Activa"><input type="checkbox" name="active__{{ k }}" {{ 'checked' if r['active'] }} /></td></tr>{% endfor %}</tbody></table>
+<button class="btn btn-gold mt" type="submit">Guardar cambios</button></form></div>
+<div class="panel mt"><h3 style="margin-top:0">Historial de cambios</h3><table class="tbl"><tbody>{% for h in hist %}<tr><td>{{ h['created_at']|dt }}</td><td>{{ h['username'] }}</td><td>{{ h['platform'] }}/{{ h['action'] }}</td><td>{{ h['old_price']|usd }} → {{ h['new_price']|usd }}{% if h['old_active'] != h['new_active'] %} · {{ 'activada' if h['new_active'] else 'desactivada' }}{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

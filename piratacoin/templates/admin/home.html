@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+{% if bad %}<div class="flash error">⚠ El saldo no coincide con el historial en: {{ bad|join(', ') }}</div>{% endif %}
+{% if s['overdue'] %}<div class="flash error">⚠ {{ s['overdue'] }} retiro(s) llevan más de 24 h sin pagar.</div>{% endif %}
+<div class="grid g4">
+  <a class="panel stat-card" href="{{ url_for('a.reviews') }}" style="text-decoration:none"><div class="lbl">Evidencias por revisar</div><div class="num gold">{{ s['reviews'] }}</div></a>
+  <a class="panel stat-card" href="{{ url_for('a.withdrawals') }}" style="text-decoration:none"><div class="lbl">Retiros pendientes</div><div class="num cyan">{{ s['wd_n'] }}</div><div class="sub">Bruto {{ s['wd_sum']|usd }} · a pagar {{ s['wd_net']|usd }}</div></a>
+  <a class="panel stat-card" href="{{ url_for('a.deposits') }}" style="text-decoration:none"><div class="lbl">Depósitos por verificar</div><div class="num violet">{{ s['dep_n'] }}</div></a>
+  <a class="panel stat-card" href="{{ url_for('a.accounts') }}" style="text-decoration:none"><div class="lbl">Cuentas sociales por verificar</div><div class="num green">{{ s['acc_n'] }}</div></a>
+  <a class="panel stat-card" href="{{ url_for('a.tasks') }}" style="text-decoration:none"><div class="lbl">Campañas por aprobar</div><div class="num gold">{{ s['tasks_review'] }}</div></a>
+  <a class="panel stat-card" href="{{ url_for('a.support_inbox') }}" style="text-decoration:none"><div class="lbl">Mensajes de soporte</div><div class="num cyan">{{ s['sup_n'] }}</div></a>
+  <div class="panel stat-card"><div class="lbl">Usuarios</div><div class="num">{{ s['users'] }}</div><div class="sub">{{ s['users_24h'] }} en 24 h</div></div>
+  <div class="panel stat-card"><div class="lbl">Debes a usuarios</div><div class="num gold">{{ s['owed_earn']|usd }}</div><div class="sub">+ {{ s['owed_ads']|usd }} en saldo publicitario</div></div>
+</div>
+<div class="panel mt"><h3 style="margin-top:0">Fondos internos (parte de cada pago)</h3>
+  <div class="grid g4">{% for k, n in POOLS.items() %}<div class="calc-cell"><small>{{ n }}</small><b>{{ pools[k]|usd }}</b></div>{% endfor %}</div>
+  <p class="hint mt">Total depositado: {{ s['deposited']|usd }} · Total pagado en retiros (bruto): {{ s['paid_out']|usd }}</p></div>
+{% endblock %}

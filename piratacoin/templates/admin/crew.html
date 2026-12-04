@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="panel"><p class="hint">Solo se publican miembros activos. No inventes personas ni fotos.</p>
+{% for c in members %}<form class="mini-form mb" method="post" enctype="multipart/form-data">{{ m.csrf() }}<input type="hidden" name="op" value="save" /><input type="hidden" name="id" value="{{ c['id'] }}" />
+  <img src="{{ photo_url(c['photo_file']) }}" alt="" width="44" height="44" style="border-radius:50%;object-fit:cover" />
+  <select class="inp" name="rank_id">{% for r in ranks %}<option value="{{ r['id'] }}" {{ 'selected' if r['id']==c['rank_id'] }}>{{ r['name'] }}</option>{% endfor %}</select>
+  <input class="inp" name="name" value="{{ c['name'] }}" style="width:150px" /><input class="inp" name="role" value="{{ c['role'] or '' }}" placeholder="Cargo" style="width:120px" /><input class="inp" name="bio" value="{{ c['bio'] or '' }}" placeholder="Biografía" style="width:240px" />
+  <input class="inp" name="sort" value="{{ c['sort'] }}" style="width:55px" /><input type="file" name="photo" accept="image/png,image/jpeg,image/webp" />
+  <label class="checkline" style="padding:0"><input type="checkbox" name="active" {{ 'checked' if c['active'] }} /> activo</label><button class="btn btn-cyan btn-sm" type="submit">Guardar</button></form>
+<form class="inline" method="post" data-confirm="¿Eliminar a este miembro?">{{ m.csrf() }}<input type="hidden" name="op" value="delete" /><input type="hidden" name="id" value="{{ c['id'] }}" /><button class="linkbtn" type="submit">eliminar {{ c['name'] }}</button></form><hr style="border:0;border-top:1px solid rgba(147,162,200,.15)" />{% endfor %}
+<h4 class="raj">Añadir miembro</h4><form class="mini-form" method="post" enctype="multipart/form-data">{{ m.csrf() }}<input type="hidden" name="op" value="add" /><select class="inp" name="rank_id">{% for r in ranks %}<option value="{{ r['id'] }}">{{ r['name'] }}</option>{% endfor %}</select><input class="inp" name="name" placeholder="Nombre" required /><input class="inp" name="role" placeholder="Cargo" /><input class="inp" name="bio" placeholder="Biografía" /><input type="file" name="photo" accept="image/png,image/jpeg,image/webp" /><input type="hidden" name="active" value="1" /><button class="btn btn-gold btn-sm" type="submit">Añadir</button></form>
+<h4 class="raj">Crear rango</h4><form class="mini-form" method="post">{{ m.csrf() }}<input type="hidden" name="op" value="add_rank" /><input class="inp" name="name" placeholder="Nombre del rango" required /><input type="color" name="color" value="#00E5FF" /><button class="btn btn-violet btn-sm" type="submit">Crear</button></form></div>
+{% endblock %}

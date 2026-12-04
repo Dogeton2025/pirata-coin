@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<form class="mini-form mb" method="get">{{ '' }}<input class="inp" name="q" value="{{ q }}" placeholder="Usuario, código o wallet" /><button class="btn btn-cyan btn-sm" type="submit">Buscar</button></form>
+<div class="panel"><table class="tbl"><thead><tr><th>Usuario</th><th>Correo</th><th>Ganancias</th><th>Aprob./Rech.</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td data-l="Usuario"><a href="{{ url_for('a.user_detail', uid=u['id']) }}">{{ u['username'] }}</a> <span class="tag">{{ u['code'] }}</span>{% if u['is_banned'] %} <span class="tag" style="color:var(--coral)">baneado</span>{% endif %}{% if u['is_admin'] %} <span class="tag">admin</span>{% endif %}</td>
+<td data-l="Correo">{{ u['email'] }}</td><td data-l="Ganancias">{{ u['balance_earn']|usd }}</td><td data-l="Aprob./Rech.">{{ u['ok'] }} / {{ u['bad'] }}</td><td></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block body %}<div class="wrap">
+{% set ep = request.endpoint or '' %}
+<div class="sec-head" style="text-align:left;margin:18px 0"><div class="kicker">Puente de mando</div><h2 style="font-size:1.8rem">PANEL DE <span class="gm">ADMINISTRACIÓN</span></h2></div>
+<nav class="adm-nav" aria-label="Administración">
+  {% for e, l in [('a.home','Resumen'),('a.reviews','Evidencias'),('a.accounts','Cuentas sociales'),('a.tasks','Campañas'),('a.withdrawals','Retiros'),('a.deposits','Depósitos'),('a.users','Usuarios'),('a.prices','Precios'),('a.distribution','Reparto'),('a.pools','Fondos'),('a.links','Redes'),('a.crew','Tripulación'),('a.support_inbox','Soporte'),('a.settings_page','Ajustes'),('a.audit_log','Auditoría')] %}
+  <a href="{{ url_for(e) }}" class="{{ 'active' if ep == e }}">{{ l }}</a>{% endfor %}
+  <a href="{{ url_for('u.dashboard') }}">← Volver a mi panel</a>
+</nav>
+{% block adm %}{% endblock %}
+</div>{% endblock %}

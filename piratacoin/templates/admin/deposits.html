@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="adm-nav">{% for s in ['pending','approved','rejected'] %}<a class="{{ 'active' if status==s }}" href="{{ url_for('a.deposits', status=s) }}">{{ s }}</a>{% endfor %}</div>
+<p class="hint">Comprueba en el explorador (Solscan / BscScan) que la transacción llegó a tu wallet, en la red correcta y por el importe. Se acredita el importe completo (0% de comisión).</p>
+{% for d in rows %}<div class="panel mb"><div class="flexrow"><b class="raj">Depósito #{{ d['id'] }}</b><span class="tag">{{ d['username'] }} ({{ d['code'] }})</span><span class="tag">{{ 'Solana' if d['network']=='sol' else 'BNB Smart Chain' }}</span><span class="spacer"></span>{{ m.status(d['status']) }}</div>
+  <p class="hint" style="word-break:break-all">Declarado {{ d['amount']|usd }} · Tx: {{ d['txid'] }} · {{ d['created_at']|dt }}</p>
+  {% if status=='pending' %}<div class="flexrow"><form class="mini-form" method="post" action="{{ url_for('a.deposit_do', did=d['id'], op='approve') }}">{{ m.csrf() }}<input class="inp" name="amount" placeholder="Importe real (opcional)" /><button class="btn btn-gold btn-sm" type="submit">Acreditar</button></form>
+  <form class="mini-form" method="post" action="{{ url_for('a.deposit_do', did=d['id'], op='reject') }}">{{ m.csrf() }}<input class="inp" name="reason" placeholder="Motivo" /><button class="btn btn-ghost btn-sm" type="submit">Rechazar</button></form></div>{% endif %}</div>
+{% else %}<div class="empty"><b>Nada aquí</b></div>{% endfor %}
+{% endblock %}

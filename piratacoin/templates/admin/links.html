@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="panel"><p class="hint">Redes oficiales de la portada. Una red sin URL no muestra botón activo. No inventes enlaces.</p>
+{% for l in rows %}<form class="mini-form mb" method="post">{{ m.csrf() }}<input type="hidden" name="op" value="save" /><input type="hidden" name="id" value="{{ l['id'] }}" />
+  <span class="tag">{{ l['key'] }}</span><input class="inp" name="name" value="{{ l['name'] }}" style="width:110px" /><input class="inp" name="description" value="{{ l['description'] or '' }}" style="width:260px" />
+  <input class="inp" name="url" value="{{ l['url'] or '' }}" placeholder="https://…" style="width:260px" /><input class="inp" name="sort" value="{{ l['sort'] }}" style="width:60px" />
+  <label class="checkline" style="padding:0"><input type="checkbox" name="active" {{ 'checked' if l['active'] }} /> activa</label><button class="btn btn-cyan btn-sm" type="submit">Guardar</button></form>
+<form class="inline" method="post" data-confirm="¿Eliminar esta red?">{{ m.csrf() }}<input type="hidden" name="op" value="delete" /><input type="hidden" name="id" value="{{ l['id'] }}" /><button class="linkbtn" type="submit">eliminar {{ l['name'] }}</button></form><hr style="border:0;border-top:1px solid rgba(147,162,200,.15)" />{% endfor %}
+<h4 class="raj">Añadir red</h4><form class="mini-form" method="post">{{ m.csrf() }}<input type="hidden" name="op" value="add" /><select class="inp" name="key">{% for k in ['youtube','telegram','tiktok','instagram','facebook','x','whatsapp'] %}<option>{{ k }}</option>{% endfor %}</select><input class="inp" name="name" placeholder="Nombre" required /><input class="inp" name="description" placeholder="Descripción" /><input class="inp" name="url" placeholder="https://…" /><button class="btn btn-gold btn-sm" type="submit">Añadir</button></form></div>
+{% endblock %}

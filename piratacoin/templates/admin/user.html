@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="panel"><div class="flexrow"><h3 style="margin:0">{{ u['username'] }} <span class="tag">{{ u['code'] }}</span></h3><span class="spacer"></span>{% if u['is_banned'] %}<span class="tag" style="color:var(--coral)">baneado: {{ u['ban_reason'] }}</span>{% endif %}</div>
+  <p class="hint">{{ u['email'] }} · alta {{ u['created_at']|dt }} · referido por: {{ referrer['username'] if referrer else '—' }} · invitó a {{ referred }} · wallet: {{ u['wallet'] or '—' }} ({{ u['wallet_net'] or '' }})</p>
+  <div class="grid g2" style="margin-bottom:8px"><div class="calc-cell"><small>Ganancias</small><b>{{ u['balance_earn']|usd }}</b></div><div class="calc-cell"><small>Saldo publicitario</small><b>{{ u['balance_ads']|usd }}</b></div></div>
+  {% for lvl, msg in risk['flags'] %}<span class="tag">{{ msg }}</span> {% endfor %}
+  {% if same_ip %}<p class="hint">Misma IP: {% for x in same_ip %}<a href="{{ url_for('a.user_detail', uid=x['id']) }}">{{ x['username'] }}</a> {% endfor %}</p>{% endif %}</div>
+<div class="grid g2 mt" style="align-items:start">
+  <div class="panel"><h3 style="margin-top:0">Acciones</h3>
+    <form class="mini-form mb" method="post" action="{{ url_for('a.user_do', uid=u['id'], op='ban' if not u['is_banned'] else 'unban') }}">{{ m.csrf() }}{% if not u['is_banned'] %}<input class="inp" name="reason" placeholder="Motivo del baneo" />{% endif %}<button class="btn btn-ghost btn-sm" type="submit">{{ 'Banear' if not u['is_banned'] else 'Reactivar' }}</button></form>
+    <form class="mini-form mb" method="post" action="{{ url_for('a.user_do', uid=u['id'], op='adjust') }}">{{ m.csrf() }}<select class="inp" name="bucket"><option value="earn">Ganancias</option><option value="ads">Publicidad</option></select><select class="inp" name="sign"><option value="plus">+</option><option value="minus">−</option></select><input class="inp" name="amount" placeholder="USD" /><input class="inp" name="note" placeholder="Motivo" /><button class="btn btn-cyan btn-sm" type="submit">Ajustar</button></form>
+    <div class="flexrow"><form class="inline" method="post" action="{{ url_for('a.user_do', uid=u['id'], op='reset_password') }}" data-confirm="¿Generar una contraseña temporal?">{{ m.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Restablecer contraseña</button></form>
+    <form class="inline" method="post" action="{{ url_for('a.user_do', uid=u['id'], op='clear_wallet') }}">{{ m.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Quitar wallet</button></form></div>
+    <h4 class="raj">Redes</h4>{% for s in socials %}<div class="flexrow"><span>{{ s['platform']|plat }} @{{ s['handle'] }}</span>{{ m.status(s['status']) }}
+      <form class="inline" method="post" action="{{ url_for('a.user_do', uid=u['id'], op='unlink') }}">{{ m.csrf() }}<input type="hidden" name="platform" value="{{ s['platform'] }}" /><button class="linkbtn" type="submit">desvincular</button></form></div>{% endfor %}</div>
+  <div class="panel"><h3 style="margin-top:0">Movimientos</h3><table class="tbl"><tbody>{% for r in ledger %}<tr><td>{{ r['created_at']|dt }}</td><td>{{ r['note'] or r['kind'] }}</td><td style="text-align:right">{{ r['amount']|usd }}</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

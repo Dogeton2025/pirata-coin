@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="grid g4">{% for k, n in POOLS.items() %}<div class="panel stat-card"><div class="lbl">{{ n }}</div><div class="num gold">{{ bal[k]|usd }}</div></div>{% endfor %}</div>
+<div class="panel mt"><h3 style="margin-top:0">Registrar un pago desde un fondo</h3><form class="mini-form" method="post">{{ m.csrf() }}<select class="inp" name="pool">{% for k, n in POOLS.items() %}<option value="{{ k }}">{{ n }}</option>{% endfor %}</select><input class="inp" name="amount" placeholder="USD" required /><input class="inp" name="note" placeholder="A quién / motivo" /><button class="btn btn-gold btn-sm" type="submit">Registrar pago</button></form>
+<p class="hint">Esto solo registra que pagaste (resta del fondo); el dinero lo mueves tú. Cómo repartir «Administradores» y «Seguridad» entre personas es decisión del propietario.</p></div>
+<div class="panel mt"><table class="tbl"><thead><tr><th>Fecha</th><th>Fondo</th><th>Concepto</th><th style="text-align:right">Importe</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r['created_at']|dt }}</td><td>{{ POOLS[r['pool']] }}</td><td>{{ r['note'] or r['kind'] }}{% if r['base'] %} <span class="hint">(base {{ r['base']|usd }} × {{ r['bp']|pct }})</span>{% endif %}</td><td style="text-align:right">{{ r['amount']|usd }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="adm-nav">{% for s in ['review','active','paused','completed','cancelled','rejected','all'] %}<a class="{{ 'active' if status==s }}" href="{{ url_for('a.tasks', status=s) }}">{{ s }}</a>{% endfor %}</div>
+{% for t in rows %}<div class="panel mb"><div class="flexrow"><b class="raj">#{{ t['id'] }} · {{ t['label'] }} · {{ t['platform']|plat }}</b><span class="tag">{{ t['username'] }}</span><span class="spacer"></span>{{ m.status(t['status']) }}</div>
+  <p class="hint" style="word-break:break-all">{{ t['url'] }} · {{ t['approved_count'] }}/{{ t['quantity'] }} × {{ t['price']|usd }} · {{ t['pending'] }} por revisar</p>
+  <div class="flexrow">
+  {% if t['status']=='review' %}<form class="inline" method="post" action="{{ url_for('a.task_do', tid=t['id'], op='approve') }}">{{ m.csrf() }}<button class="btn btn-gold btn-sm" type="submit">Aprobar</button></form>
+    <form class="mini-form" method="post" action="{{ url_for('a.task_do', tid=t['id'], op='reject') }}">{{ m.csrf() }}<input class="inp" name="reason" placeholder="Motivo" /><button class="btn btn-ghost btn-sm" type="submit">Rechazar</button></form>{% endif %}
+  {% if t['status'] in ['active','paused'] %}<form class="inline" method="post" action="{{ url_for('a.task_do', tid=t['id'], op='pause' if t['status']=='active' else 'resume') }}">{{ m.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">{{ 'Pausar' if t['status']=='active' else 'Reanudar' }}</button></form>
+    <form class="inline" method="post" action="{{ url_for('a.task_do', tid=t['id'], op='cancel') }}" data-confirm="¿Cancelar y devolver lo no gastado?">{{ m.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Cancelar</button></form>{% endif %}</div></div>
+{% else %}<div class="empty"><b>Sin campañas</b></div>{% endfor %}
+{% endblock %}

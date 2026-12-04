@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}
+{% block adm %}{% for r in rows %}<div class="panel mb"><div class="flexrow"><b class="raj">{{ r['topic'] }}</b><span class="tag">{{ r['email'] }}</span><span class="tag">{{ r['created_at']|dt }}</span><span class="spacer"></span>{{ m.status(r['status']) }}</div>
+<p style="white-space:pre-wrap">{{ r['message'] }}</p>
+<form class="inline" method="post">{{ m.csrf() }}<input type="hidden" name="id" value="{{ r['id'] }}" /><button class="btn btn-ghost btn-sm" name="op" value="{{ 'open' if r['status']=='closed' else 'close' }}" type="submit">{{ 'Reabrir' if r['status']=='closed' else 'Marcar atendido' }}</button></form></div>
+{% else %}<div class="empty"><b>Sin mensajes</b></div>{% endfor %}{% endblock %}

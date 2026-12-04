@@ -1,0 +1,12 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="adm-nav">{% for s in ['pending','paid','rejected'] %}<a class="{{ 'active' if status==s }}" href="{{ url_for('a.withdrawals', status=s) }}">{{ s }}</a>{% endfor %}</div>
+{% for w in rows %}<div class="panel mb"><div class="flexrow"><b class="raj">Retiro #{{ w['id'] }}</b><span class="tag">{{ w['username'] }} ({{ w['code'] }})</span>{% if status=='pending' and w['due_at'] < now %}<span class="tag" style="color:var(--coral)">vencido</span>{% endif %}<span class="spacer"></span>{{ m.status(w['status']) }}</div>
+  <div class="calc-out" style="grid-template-columns:repeat(3,1fr)"><div class="calc-cell"><small>Bruto solicitado</small><b>{{ w['amount']|usd }}</b></div><div class="calc-cell"><small>Comisión ({{ w['fee_bp']|pct }})</small><b>{{ w['fee']|usd }}</b></div><div class="calc-cell"><small>NETO A PAGAR</small><b style="color:var(--green)">{{ w['net']|usd }}</b></div></div>
+  <p class="hint" style="word-break:break-all">Red: {{ 'Solana (USDT)' if w['network']=='sol' else 'BNB Smart Chain (USDT)' }} · Wallet: <b>{{ w['wallet'] }}</b> · Pedido {{ w['created_at']|dt }}{% if w['txid'] %} · Tx: {{ w['txid'] }}{% endif %}</p>
+  {% if status=='pending' %}{% set r = risks[w['user_id']] %}
+  <p class="hint">Aprobadas {{ r['approved'] }} · rechazadas {{ r['rejected'] }} · {% for lvl, msg in r['flags'] %}<span class="tag" style="color:{{ 'var(--coral)' if lvl=='bad' else ('#ffd76a' if lvl=='warn' else 'var(--grey)') }}">{{ msg }}</span> {% endfor %}</p>
+  <div class="flexrow"><form class="mini-form" method="post" action="{{ url_for('a.withdrawal_do', wid=w['id'], op='pay') }}">{{ m.csrf() }}<input class="inp" name="txid" placeholder="ID de la transacción enviada" /><button class="btn btn-gold btn-sm" type="submit">Marcar pagado</button></form>
+  <form class="mini-form" method="post" action="{{ url_for('a.withdrawal_do', wid=w['id'], op='reject') }}">{{ m.csrf() }}<input class="inp" name="reason" placeholder="Motivo" required /><button class="btn btn-ghost btn-sm" type="submit">Rechazar (devuelve el bruto)</button></form></div>{% endif %}</div>
+{% else %}<div class="empty"><b>Nada aquí</b></div>{% endfor %}
+{% endblock %}

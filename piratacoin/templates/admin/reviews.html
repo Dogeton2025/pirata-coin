@@ -1,0 +1,16 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<p class="hint">{{ total }} evidencia(s) pendiente(s). Comprueba que la captura muestra la cuenta correcta, el enlace correcto y la acción hecha.</p>
+{% for r in rows %}
+<div class="panel mb">
+  <div class="flexrow"><b class="raj">{{ r['label'] }} · {{ r['platform']|plat }}</b><span class="tag">{{ r['username'] }} ({{ r['code'] }})</span>
+    <span class="tag">{{ r['u_ok'] }} aprob. / {{ r['u_bad'] }} rech.</span><span class="spacer"></span><b style="color:var(--gold)">{{ (r['split_json']|fromjson)['worker'] * r['price'] // 10000 |usd }}</b></div>
+  <p class="hint" style="word-break:break-all">Enlace: <a href="{{ r['url'] }}" target="_blank" rel="noopener noreferrer">{{ r['url'] }}</a> · Cuenta social: <b>{{ r['handle'] or '—' }}</b></p>
+  <a href="{{ url_for('u.shot', sid=r['id']) }}" target="_blank"><img class="shot" src="{{ url_for('u.shot', sid=r['id']) }}" alt="Captura enviada" loading="lazy" /></a>
+  <div class="flexrow mt">
+    <form class="inline" method="post" action="{{ url_for('a.review_do', sid=r['id']) }}">{{ m.csrf() }}<input type="hidden" name="op" value="approve" /><button class="btn btn-gold btn-sm" type="submit">Aprobar</button></form>
+    <form class="mini-form" method="post" action="{{ url_for('a.review_do', sid=r['id']) }}">{{ m.csrf() }}<input type="hidden" name="op" value="reject" />
+      <select class="inp" name="reason">{% for x in reasons %}<option>{{ x }}</option>{% endfor %}</select><button class="btn btn-ghost btn-sm" type="submit">Rechazar</button></form>
+  </div></div>
+{% else %}<div class="empty"><b>Todo al día</b>No hay evidencias pendientes.</div>{% endfor %}
+{% endblock %}

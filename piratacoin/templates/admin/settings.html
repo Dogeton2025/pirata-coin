@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="panel"><form method="post">{{ m.csrf() }}
+  {% for k, (label, _) in fields.items() %}<div class="field"><label class="f" for="s-{{ k }}">{{ label }}</label><input class="inp" id="s-{{ k }}" name="{{ k }}" value="{{ s[k] }}" /></div>{% endfor %}
+  <label class="checkline"><input type="checkbox" name="tasks_need_approval" {{ 'checked' if s['tasks_need_approval']=='1' }} /> <span>Las campañas nuevas necesitan aprobación del admin</span></label>
+  <label class="checkline"><input type="checkbox" name="require_verified_accounts" {{ 'checked' if s['require_verified_accounts']=='1' }} /> <span>Exigir cuenta social verificada para hacer tareas</span></label>
+  <label class="checkline"><input type="checkbox" name="game_enabled" {{ 'checked' if s['game_enabled']=='1' }} /> <span>Juego Ciber-Pirata abierto (solo miembros registrados)</span></label>
+  <label class="checkline"><input type="checkbox" name="registration_open" {{ 'checked' if s['registration_open']=='1' }} /> <span>Registro abierto</span></label>
+  <p class="hint">Aviso por Telegram: {{ 'activo' if tg else 'no configurado (variables TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID)' }} · CAPTCHA: {{ 'Cloudflare Turnstile' if ts else 'propio del servidor (activa Turnstile con TURNSTILE_SITE_KEY y TURNSTILE_SECRET)' }}</p>
+  <button class="btn btn-gold" type="submit">Guardar ajustes</button></form></div>
+{% endblock %}

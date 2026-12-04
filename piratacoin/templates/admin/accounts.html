@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block adm %}
+<div class="adm-nav">{% for s in ['pending','verified','rejected'] %}<a class="{{ 'active' if status==s }}" href="{{ url_for('a.accounts', status=s) }}">{{ {'pending':'Pendientes','verified':'Verificadas','rejected':'Rechazadas'}[s] }}</a>{% endfor %}</div>
+<p class="hint">Regla: la cuenta debe tener 1 mes o más, foto de perfil y 3 publicaciones o más. La revisión es manual: se comprueba en la captura (y abriendo el perfil si hace falta).</p>
+{% for a in rows %}<div class="panel mb"><div class="flexrow"><b class="raj">{{ a['platform']|plat }} · @{{ a['handle'] }}</b><span class="tag">{{ a['username'] }} ({{ a['code'] }})</span><span class="spacer"></span>{{ m.status(a['status']) }}</div>
+  <a href="{{ url_for('u.proof', aid=a['id']) }}" target="_blank"><img class="shot" src="{{ url_for('u.proof', aid=a['id']) }}" alt="Captura del perfil" loading="lazy" /></a>
+  {% if status == 'pending' %}<div class="flexrow mt">
+    <form class="inline" method="post" action="{{ url_for('a.account_do', aid=a['id'], op='verify') }}">{{ m.csrf() }}<button class="btn btn-gold btn-sm" type="submit">Verificar</button></form>
+    <form class="mini-form" method="post" action="{{ url_for('a.account_do', aid=a['id'], op='reject') }}">{{ m.csrf() }}<input class="inp" name="note" placeholder="Motivo (obligatorio)" required /><button class="btn btn-ghost btn-sm" type="submit">Rechazar</button></form></div>{% endif %}</div>
+{% else %}<div class="empty"><b>Nada aquí</b></div>{% endfor %}
+{% endblock %}
