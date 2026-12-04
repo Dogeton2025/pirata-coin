@@ -60,3 +60,8 @@ según `docs/`:
   (ipweb.pro ?Michelino, teaserfast.ru/u/Michelino).
 - El logo de la moneda y los marcos de rango son imágenes oficiales
   del proyecto: no los redibujes ni los sustituyas.
+
+## Backend Flask (proyecto real)
+La aplicación Flask con funcionalidad real (registro, misiones, cartera, juego) está en la carpeta [`piratacoin/`](piratacoin/). Ver `piratacoin/README.md` para ejecutarla en local.
+
+
