@@ -301,6 +301,11 @@
       .appbar button.active{ color:var(--cyan); border-color:var(--cyan); box-shadow:0 0 14px rgba(0,229,255,.3); }
       .userchip{ display:flex; align-items:center; gap:10px; }
       .userchip .avatar{ width:40px; height:40px; border-radius:50%; border:2px solid var(--gold); object-fit:cover; }
+      /* foto de perfil del usuario (panel + cabecera) */
+      .avatar-lg{ width:96px; height:96px; border-radius:50%; border:2px solid var(--gold); object-fit:cover; box-shadow:0 0 18px rgba(245,184,46,.35); }
+      .photo-row{ display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; }
+      .photo-ctl{ flex:1 1 240px; }
+      .photo-ctl input[type="file"]{ width:100%; }
       .userchip .uname{ font-family:"Rajdhani",sans-serif; font-weight:700; line-height:1.1; }
       .userchip .ubal{ font-size:.8rem; color:var(--gold); font-family:"Orbitron",sans-serif; }
 
@@ -719,7 +724,7 @@
           </div>
           <div class="panel gold captain-panel reveal" style="margin-bottom:18px">
             <div class="rank-frame rf-capitan">
-              <img class="photo" src="assets/miembro-capitan.jpg" alt="Foto del Capitán Michel Díaz señalando a la cámara" />
+              <img class="photo" src="assets/miembro-capitan.webp" alt="Foto del Capitán Michel Díaz señalando a la cámara" />
               <img class="frame" src="assets/marco-1.webp" alt="" aria-hidden="true" />
               <h3 class="name-plate">Michel Díaz</h3>
             </div>
@@ -729,7 +734,7 @@
           <div class="grid g3" id="crew-grid">
             <article class="panel crew-card hoverlift reveal" style="border-color:rgba(61,155,255,.5);--glow:rgba(61,155,255,.5)">
               <div class="rank-frame rf-contramaestre">
-                <img class="photo" src="assets/miembro-contramaestre.jpg" alt="Foto del Contramaestre Elieser Tirado en exteriores" loading="lazy" />
+                <img class="photo" src="assets/miembro-contramaestre.webp" alt="Foto del Contramaestre Elieser Tirado en exteriores" loading="lazy" />
                 <img class="frame" src="assets/marco-2.webp" alt="" aria-hidden="true" loading="lazy" />
                 <h3 class="name-plate">Elieser Tirado</h3>
               </div>
@@ -738,7 +743,7 @@
             </article>
             <article class="panel crew-card hoverlift reveal" style="border-color:var(--line-violet);--glow:rgba(157,77,255,.5)">
               <div class="rank-frame rf-comodoro">
-                <img class="photo" src="assets/miembro-comodoro.jpg" alt="Foto del Comodoro Nelson Rodrigues, pirata barbudo con una jarra" loading="lazy" />
+                <img class="photo" src="assets/miembro-comodoro.webp" alt="Foto del Comodoro Nelson Rodrigues, pirata barbudo con una jarra" loading="lazy" />
                 <img class="frame" src="assets/marco-3.webp" alt="" aria-hidden="true" loading="lazy" />
                 <h3 class="name-plate">Nelson Rodrigues</h3>
               </div>
@@ -747,7 +752,7 @@
             </article>
             <article class="panel crew-card hoverlift reveal" style="border-color:rgba(255,92,122,.45);--glow:rgba(255,46,77,.45)">
               <div class="rank-frame rf-almirante">
-                <img class="photo" src="assets/miembro-almirante.jpg" alt="Foto del Almirante Reinier Jomarrón con gafas de sol" loading="lazy" />
+                <img class="photo" src="assets/miembro-almirante.webp" alt="Foto del Almirante Reinier Jomarrón con gafas de sol" loading="lazy" />
                 <img class="frame" src="assets/marco-4.webp" alt="" aria-hidden="true" loading="lazy" />
                 <h3 class="name-plate">Reinier Jomarrón</h3>
               </div>
@@ -918,6 +923,18 @@
             <div class="panel">
               <h3 style="margin-top:0">Actividad reciente</h3>
               <div id="dash-activity"></div>
+            </div>
+          </div>
+          <div class="panel mt">
+            <h3 style="margin-top:0">Foto de perfil</h3>
+            <div class="photo-row">
+              <img class="avatar-lg" id="dash-avatar" src="assets/miembro-capitan.jpg" alt="Tu foto de perfil" />
+              <div class="photo-ctl">
+                <p class="hint" style="margin-top:0">Tu foto aparece en la cabecera y en este panel. Se guarda solo en este navegador (demo, sin servidor): la imagen se reduce a un máximo de 256 px antes de guardarse.</p>
+                <div class="field"><label class="f" for="pf-photo">Elegir foto de perfil</label><input class="inp" id="pf-photo" type="file" accept="image/*" /></div>
+                <div class="flexrow"><button class="btn btn-ghost btn-sm" type="button" id="pf-photo-remove">Quitar foto</button></div>
+                <div class="err" id="pf-photo-err"></div>
+              </div>
             </div>
           </div>
           <div class="divider-img mt"><img src="assets/portada-6.webp" alt="Galeón de Pirata Coin llegando a la fortaleza de la isla bajo las estrellas" loading="lazy" /></div>
@@ -1565,10 +1582,70 @@
       document.getElementById("nav-user").style.display = "flex";
       document.getElementById("nav-uname").textContent = user.name;
       syncHeaderBalance();
+      applyProfilePhoto();
       showApp("dashboard");
       toast("¡Bienvenido a bordo, " + user.name + "! Sesión demo iniciada.", "gold");
     }
     function syncHeaderBalance(){ document.getElementById("nav-ubal").textContent = fmt(S.earn); }
+
+    /* =============== FOTO DE PERFIL (demo, localStorage) =============== */
+    const PHOTO_KEY = "pc_profile_photo";
+    const PHOTO_DEFAULT = "assets/miembro-capitan.jpg";
+    const PHOTO_MAX = 256;
+    function getProfilePhoto(){
+      try { return localStorage.getItem(PHOTO_KEY) || ""; }
+      catch (e){ return ""; }
+    }
+    function applyProfilePhoto(){
+      const photo = getProfilePhoto();
+      const src = photo || PHOTO_DEFAULT;
+      const nav = document.getElementById("nav-avatar");
+      if (nav){ nav.src = src; nav.alt = photo ? "Tu foto de perfil" : "Foto del Capitán Michel Díaz"; }
+      const dash = document.getElementById("dash-avatar");
+      if (dash) dash.src = src;
+      const rm = document.getElementById("pf-photo-remove");
+      if (rm) rm.style.display = photo ? "" : "none";
+    }
+    function saveProfilePhoto(dataUrl){
+      try { localStorage.setItem(PHOTO_KEY, dataUrl); return true; }
+      catch (e){ return false; }
+    }
+    function downscalePhoto(file, done){
+      const reader = new FileReader();
+      reader.onload = function(){
+        const img = new Image();
+        img.onload = function(){
+          const scale = Math.min(1, PHOTO_MAX / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const cv = document.createElement("canvas");
+          cv.width = w; cv.height = h;
+          cv.getContext("2d").drawImage(img, 0, 0, w, h);
+          done(cv.toDataURL("image/jpeg", 0.85));
+        };
+        img.onerror = function(){ setErr("pf-photo-err", "No se pudo leer esa imagen. Prueba con otro archivo."); };
+        img.src = reader.result;
+      };
+      reader.onerror = function(){ setErr("pf-photo-err", "No se pudo leer ese archivo."); };
+      reader.readAsDataURL(file);
+    }
+    document.getElementById("pf-photo").addEventListener("change", function(e){
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type || file.type.indexOf("image/") !== 0){ setErr("pf-photo-err", "Elige un archivo de imagen."); return; }
+      setErr("pf-photo-err", "");
+      downscalePhoto(file, function(dataUrl){
+        if (saveProfilePhoto(dataUrl)){ applyProfilePhoto(); toast("Foto de perfil guardada en la demo.", "gold"); }
+        else { setErr("pf-photo-err", "No se pudo guardar la foto en este navegador (almacenamiento no disponible)."); }
+      });
+    });
+    document.getElementById("pf-photo-remove").addEventListener("click", function(){
+      try { localStorage.removeItem(PHOTO_KEY); } catch (e){}
+      document.getElementById("pf-photo").value = "";
+      applyProfilePhoto();
+      toast("Foto de perfil quitada.");
+    });
+    applyProfilePhoto();
     document.getElementById("nav-panel").addEventListener("click", function(){ showApp("dashboard"); });
     document.getElementById("nav-logout").addEventListener("click", function(){
       S.user = null;
@@ -1627,6 +1704,7 @@
     function renderDashboard(){
       if (!S.user) return;
       document.getElementById("dash-name").textContent = S.user.name;
+      applyProfilePhoto();
       document.getElementById("st-earn").textContent = fmt(S.earn);
       document.getElementById("st-pending").textContent = fmt(S.pendingAmt);
       document.getElementById("st-ads").textContent = fmt(S.ads);
