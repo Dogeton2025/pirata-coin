@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Campañas{% endblock %}
+{% block body %}<div class="wrap">
+{% include "_appbar.html" %}
+<div class="sec-head" style="text-align:left;margin:0 0 18px"><div class="kicker">Haz crecer tu flota</div><h2 style="font-size:1.8rem">MIS <span class="gv">CAMPAÑAS</span></h2>
+  <p>Encarga acciones a la comunidad y paga con tu saldo publicitario ({{ me['balance_ads']|usd }}). Antes de pagar verás precio unitario, total y el reparto completo.</p></div>
+<div class="grid g2" style="align-items:start">
+  <div class="panel"><h3 style="margin-top:0">Crear campaña</h3>
+    {% if not dist %}<p class="hint">El reparto está en configuración. Vuelve en un momento.</p>{% else %}
+    <form method="post" action="{{ url_for('u.ad_new') }}" id="campaign-form" data-prices='{{ price_json }}' data-dist='{{ dist_json }}' data-domains='{{ domains_json }}'>{{ m.csrf() }}
+      <div class="field"><label class="f" for="cp-net">Red social</label>
+        <select class="inp" id="cp-net" name="platform">{% for p, rows in cat.items() if rows %}<option value="{{ p }}">{{ p|plat }}</option>{% endfor %}</select></div>
+      <div class="field"><label class="f" for="cp-action">Acción</label><select class="inp" id="cp-action" name="action"></select></div>
+      <div class="field"><label class="f" for="cp-qty">Cantidad de acciones (5 a 10.000)</label><input class="inp" id="cp-qty" name="quantity" type="number" min="5" max="10000" step="1" value="100" required /></div>
+      <div class="field"><label class="f" for="cp-url">URL de tu publicación o perfil</label><input class="inp" id="cp-url" name="url" type="text" required placeholder="https://…" /><p class="hint" id="cp-url-hint">La URL debe pertenecer a la red elegida.</p></div>
+      <div class="field"><label class="f" for="cp-ins">Indicaciones (opcional)</label><input class="inp" id="cp-ins" name="instructions" maxlength="300" /></div>
+      <div class="calc-out" style="grid-template-columns:repeat(3,1fr);margin:0 0 6px">
+        <div class="calc-cell"><small>Precio unitario</small><b id="cp-unit">—</b></div>
+        <div class="calc-cell"><small>Cantidad</small><b id="cp-qty-out">0</b></div>
+        <div class="calc-cell"><small>Total</small><b id="cp-total" style="color:var(--gold)">—</b></div></div>
+      <p class="hint" id="cp-split" style="margin:4px 0 14px"></p>
+      <button class="btn btn-gold btn-block" type="submit">Pagar y lanzar campaña</button>
+      <p class="hint mt">El precio lo fija el catálogo oficial en el servidor. Se paga desde tu saldo publicitario.</p>
+    </form>{% endif %}</div>
+  <div>
+    {% for t in rows %}<article class="panel mb"><div class="flexrow"><h3 style="margin:0">#{{ t['id'] }} · {{ t['label'] }}</h3><span class="spacer"></span>{{ m.status(t['status']) }}</div>
+      <p style="color:var(--grey);margin:.4rem 0">{{ t['platform']|plat }} · {{ t['approved_count'] }}/{{ t['quantity'] }} hechas × {{ t['price']|usd }}<br /><span style="word-break:break-all">{{ t['url'] }}</span></p>
+      <div class="flexrow"><a class="btn btn-cyan btn-sm" href="{{ url_for('u.ad_view', tid=t['id']) }}">Detalle</a>
+      {% if t['status'] in ['active','paused'] %}<form class="inline" method="post" action="{{ url_for('u.ad_action', tid=t['id'], op='pause' if t['status']=='active' else 'resume') }}">{{ m.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">{{ 'Pausar' if t['status']=='active' else 'Reanudar' }}</button></form>{% endif %}
+      {% if t['status'] in ['active','paused','review'] %}<form class="inline" method="post" action="{{ url_for('u.ad_action', tid=t['id'], op='cancel') }}" data-confirm="¿Cancelar la campaña? Se devuelve lo no gastado.">{{ m.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Cancelar</button></form>{% endif %}</div></article>
+    {% else %}<div class="empty"><b>Sin campañas todavía</b>Crea la primera con el formulario.</div>{% endfor %}
+  </div>
+</div></div>{% endblock %}

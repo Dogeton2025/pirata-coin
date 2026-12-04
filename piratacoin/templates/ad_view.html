@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Campaña #{{ t['id'] }}{% endblock %}
+{% block body %}<div class="wrap">
+{% include "_appbar.html" %}
+<a class="btn btn-ghost btn-sm mb" href="{{ url_for('u.ads') }}">← Mis campañas</a>
+<div class="panel"><div class="flexrow"><h3 style="margin:0">Campaña #{{ t['id'] }} · {{ t['label'] }} · {{ t['platform']|plat }}</h3><span class="spacer"></span>{{ m.status(t['status']) }}</div>
+  <p style="word-break:break-all">{{ t['url'] }}</p>
+  <div class="calc-out" style="grid-template-columns:repeat(4,1fr)">
+    <div class="calc-cell"><small>Precio unitario</small><b>{{ t['price']|usd }}</b></div>
+    <div class="calc-cell"><small>Hechas</small><b>{{ t['approved_count'] }}/{{ t['quantity'] }}</b></div>
+    <div class="calc-cell"><small>Reparto congelado</small><b style="font-size:.8rem">{% for k in ['worker','company','referral','admins','security','game'] if parts.get(k) %}{{ parts[k]|pct }} {{ k }}{{ ' · ' if not loop.last }}{% endfor %}</b></div>
+    <div class="calc-cell"><small>Estado</small><b>{{ t['status'] }}</b></div></div>
+  {% if t['reject_reason'] %}<p class="hint" style="color:var(--coral)">Motivo del rechazo: {{ t['reject_reason'] }}</p>{% endif %}
+  <h3>Envíos</h3>
+  {% if subs %}<table class="tbl"><thead><tr><th>Fecha</th><th>Cuenta</th><th>Estado</th></tr></thead><tbody>{% for s in subs %}<tr><td data-l="Fecha">{{ s['submitted_at']|dt }}</td><td data-l="Cuenta">{{ s['handle'] or '—' }}</td><td data-l="Estado">{{ m.status(s['status']) }}</td></tr>{% endfor %}</tbody></table>
+  {% else %}<div class="empty"><b>Sin envíos todavía</b></div>{% endif %}
+</div></div>{% endblock %}

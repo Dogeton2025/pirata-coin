@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Cartera{% endblock %}
+{% block body %}<div class="wrap">
+{% include "_appbar.html" %}
+<div class="sec-head" style="text-align:left;margin:0 0 18px"><div class="kicker">Tu tesoro</div><h2 style="font-size:1.8rem">CARTERA <span class="gg">DEL PIRATA</span></h2>
+  <p>Dos cofres separados: tus ganancias retirables y tu saldo para campañas. Nunca se mezclan.</p></div>
+<div class="grid g2">
+  <div class="panel gold stat-card"><div class="flexrow"><div><div class="lbl">Cofre de ganancias · retirable</div><div class="num gold">{{ me['balance_earn']|usd }}</div></div><span class="spacer"></span>
+    <img src="{{ url_for('static', filename='img/logo-coin.webp') }}" alt="" style="width:58px;height:58px" /></div>
+    <p class="sub">Dinero ganado con misiones aprobadas. Retiro con comisión del {{ (fee_bp/100)|round(2)|string|replace('.0','') }}%.</p></div>
+  <div class="panel violet stat-card"><div class="flexrow"><div><div class="lbl">Cofre publicitario · campañas</div><div class="num violet">{{ me['balance_ads']|usd }}</div></div><span class="spacer"></span>
+    <img src="{{ url_for('static', filename='img/cofre.webp') }}" alt="Cofre futurista lleno de monedas doradas" style="width:86px;height:58px;object-fit:cover;border-radius:10px" /></div>
+    <p class="sub">Saldo que cargas con depósitos (0% de comisión) para pagar tus campañas.</p></div>
+</div>
+<div class="grid g2 mt" style="align-items:start">
+  <div>
+    <div class="panel"><h3 style="margin-top:0">Depositar fondos</h3>
+      <p class="hint">El depósito entra en tu <b>saldo publicitario</b>. Comisión de Pirata Coin: <b style="color:var(--green)">0%</b>. Envía USDT a la wallet de la red elegida, luego pega el ID de la transacción: un administrador lo verifica y acredita el importe completo. Mínimo {{ min_deposit|usd }}.</p>
+      <form method="post" action="{{ url_for('u.deposit') }}" id="deposit-form" data-wallets='{{ wallets|tojson }}'>{{ m.csrf() }}
+        <div class="field"><label class="f" for="dp-net">Red</label><select class="inp" id="dp-net" name="network">{% for k, v in nets.items() %}<option value="{{ k }}">{{ v[0] }}</option>{% endfor %}</select></div>
+        <div class="field"><label class="f">Wallet de Pirata Coin (copia la dirección)</label>
+          <div class="ref-link"><input class="inp" id="dp-wallet" readonly value="{{ wallets['sol'] }}" /><button class="btn btn-cyan btn-sm" type="button" id="dp-copy">Copiar</button></div>
+          <p class="hint">Comprueba que la red de tu envío coincide con la de esta dirección: un envío por otra red se pierde.</p></div>
+        <div class="field"><label class="f" for="dp-amount">Importe enviado (USD)</label><input class="inp" id="dp-amount" name="amount" inputmode="decimal" required placeholder="Ej. 25.00" /></div>
+        <div class="field"><label class="f" for="dp-tx">ID de la transacción (hash)</label><input class="inp" id="dp-tx" name="txid" required autocomplete="off" placeholder="Pega aquí el ID" /></div>
+        <button class="btn btn-cyan btn-block" type="submit">Avisar de mi depósito</button></form></div>
+    <div class="panel mt" id="retirar"><h3 style="margin-top:0">Retirar ganancias</h3>
+      <p class="hint">El retiro sale de tu <b>saldo de ganancias</b>. Comisión del {{ (fee_bp/100)|round(2)|string|replace('.0','') }}% sobre el importe solicitado: retiras USD 10 → comisión USD 1 → recibes USD 9 netos. Mínimo {{ minw|usd }}. Pago manual en menos de 24 h.</p>
+      {% if not me['wallet'] %}<div class="flash error">Primero guarda tu wallet en tu <a href="{{ url_for('u.profile') }}">perfil</a>.</div>
+      {% elif has_pending %}<div class="flash info">Tienes un retiro en proceso. Cuando se pague podrás pedir otro.</div>
+      {% else %}
+      <form method="post" action="{{ url_for('u.withdraw') }}" id="withdraw-form" data-fee-bp="{{ fee_bp }}">{{ m.csrf() }}
+        <div class="field"><label class="f" for="wd-amount">Importe a retirar (USD)</label><input class="inp" id="wd-amount" name="amount" inputmode="decimal" required placeholder="Ej. 10.00" /></div>
+        <div class="calc-out" style="grid-template-columns:repeat(3,1fr);margin:0 0 8px">
+          <div class="calc-cell"><small>Solicitado</small><b id="wd-gross">$0.00</b></div>
+          <div class="calc-cell"><small>Comisión</small><b id="wd-fee">$0.00</b></div>
+          <div class="calc-cell"><small>Neto estimado</small><b id="wd-net" style="color:var(--green)">$0.00</b></div></div>
+        {% if me['wallet_net'] == 'sol' %}<p class="hint" id="wd-sol"></p>{% endif %}
+        <p class="hint">Destino: <b style="word-break:break-all">{{ me['wallet'] }}</b></p>
+        {{ m.captcha() }}
+        <button class="btn btn-gold btn-block" type="submit">Solicitar retiro</button></form>{% endif %}
+      <hr style="border:0;border-top:1px solid rgba(147,162,200,.2);margin:18px 0" />
+      <h4 class="raj" style="margin:0 0 6px">Pasar ganancias a saldo publicitario</h4>
+      <form class="mini-form" method="post" action="{{ url_for('u.transfer') }}">{{ m.csrf() }}<input class="inp" name="amount" inputmode="decimal" placeholder="Importe USD" required /><button class="btn btn-violet btn-sm" type="submit">Pasar</button></form>
+    </div>
+  </div>
+  <div>
+    <div class="panel"><h3 style="margin-top:0">Movimientos</h3>
+      {% if rows %}<table class="tbl"><thead><tr><th>Fecha</th><th>Concepto</th><th style="text-align:right">Importe</th></tr></thead><tbody>
+      {% for r in rows %}<tr><td data-l="Fecha">{{ r['created_at']|dt }}</td><td data-l="Concepto">{{ r['note'] or r['kind'] }} <span class="tag">{{ 'ganancias' if r['bucket']=='earn' else 'publicidad' }}</span></td>
+        <td data-l="Importe" style="text-align:right"><span class="{{ 'mov-neg' if r['amount'] < 0 else 'mov-pos' }}">{{ '+' if r['amount'] > 0 }}{{ r['amount']|usd }}</span></td></tr>{% endfor %}</tbody></table>
+      {% else %}<div class="empty"><b>Sin movimientos</b>Cuando completes misiones, deposites o retires, tu historial aparecerá aquí.</div>{% endif %}</div>
+    <div class="panel mt"><h3 style="margin-top:0">Mis retiros</h3>
+      {% if wds %}<table class="tbl"><thead><tr><th>Fecha</th><th>Bruto</th><th>Comisión</th><th>Neto</th><th>Estado</th></tr></thead><tbody>
+      {% for w in wds %}<tr><td data-l="Fecha">{{ w['created_at']|dt }}</td><td data-l="Bruto">{{ w['amount']|usd }}</td><td data-l="Comisión">{{ w['fee']|usd }}</td><td data-l="Neto">{{ w['net']|usd }}</td><td data-l="Estado">{{ m.status(w['status']) }}{% if w['reject_reason'] %}<br /><span class="hint">{{ w['reject_reason'] }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<div class="empty"><b>Sin retiros</b></div>{% endif %}</div>
+    <div class="panel mt"><h3 style="margin-top:0">Mis depósitos</h3>
+      {% if deps %}<table class="tbl"><thead><tr><th>Fecha</th><th>Importe</th><th>Red</th><th>Estado</th></tr></thead><tbody>
+      {% for d in deps %}<tr><td data-l="Fecha">{{ d['created_at']|dt }}</td><td data-l="Importe">{{ d['amount']|usd }}</td><td data-l="Red">{{ nets[d['network']][0] }}</td><td data-l="Estado">{{ m.status(d['status']) }}{% if d['reject_reason'] %}<br /><span class="hint">{{ d['reject_reason'] }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table>
+      {% else %}<div class="empty"><b>Sin depósitos</b></div>{% endif %}</div>
+  </div>
+</div></div>{% endblock %}

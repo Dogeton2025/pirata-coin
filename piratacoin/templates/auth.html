@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Crear cuenta' if tab == 'register' else 'Iniciar sesión' }}{% endblock %}
+{% block body %}
+<div class="wrap" style="padding-top:34px;padding-bottom:10px">
+  <div class="auth-grid">
+    <div class="auth-art">
+      <img src="{{ url_for('static', filename='img/portada-5.webp') }}" alt="Capitán pirata mostrando una moneda dorada en cubierta, con su galeón y un cofre al fondo" />
+      <div class="cap"><b>EL TESORO TE ESPERA</b><span>Misiones nuevas cada día en tus redes favoritas</span></div>
+    </div>
+    <div class="auth-form">
+      <div class="tabs" role="tablist">
+        <a href="{{ url_for('u.login') }}" class="{{ 'active' if tab=='login' }}">Iniciar sesión</a>
+        <a href="{{ url_for('u.register') }}" class="{{ 'active' if tab=='register' }}">Crear cuenta</a>
+      </div>
+      {% if tab == 'login' %}
+      <form method="post" autocomplete="on">
+        {{ m.csrf() }}
+        <h2 style="margin:.1rem 0 .3rem;font-size:1.45rem">Bienvenido de nuevo, <span style="color:var(--gold)" class="neon-gold">Pirata</span></h2>
+        <p class="hint" style="margin:0 0 16px">Entra a tu centro de mando para ver tus misiones y tu tesoro.</p>
+        <div class="field"><label class="f" for="li-email">Correo electrónico</label>
+          <input class="inp" id="li-email" name="email" type="text" required autocomplete="email" placeholder="tucorreo@ejemplo.com" /></div>
+        <div class="field"><label class="f" for="li-pass">Contraseña</label>
+          <div class="pw-wrap"><input class="inp" id="li-pass" name="password" type="password" required autocomplete="current-password" placeholder="Tu contraseña" />
+            <button class="pw-toggle" type="button" data-pw="li-pass">Ver</button></div></div>
+        {{ m.captcha() }}
+        <button class="btn btn-gold btn-block mt" type="submit">Entrar al barco</button>
+        <p class="hint mt" style="text-align:center">¿Olvidaste tu contraseña? Escríbenos desde el botón de Soporte y el equipo te ayudará.</p>
+      </form>
+      {% elif closed %}
+      <div class="panel"><h3>Registro cerrado</h3><p class="hint">Por ahora no se aceptan cuentas nuevas.</p></div>
+      {% else %}
+      <form method="post" autocomplete="on">
+        {{ m.csrf() }}
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <h2 style="margin:.1rem 0 .3rem;font-size:1.45rem">Únete a la <span style="color:var(--gold)" class="neon-gold">tripulación</span></h2>
+        <p class="hint" style="margin:0 0 16px">Crea tu cuenta y empieza a completar misiones hoy mismo.</p>
+        <div class="field"><label class="f" for="rg-name">Nombre completo</label>
+          <input class="inp" id="rg-name" name="name" type="text" autocomplete="name" maxlength="60" value="{{ form.get('name','') if form }}" placeholder="Tu nombre" /></div>
+        <div class="field"><label class="f" for="rg-user">Nombre de usuario</label>
+          <input class="inp" id="rg-user" name="username" type="text" required autocomplete="username" pattern="[A-Za-z0-9_]{3,20}" value="{{ form.get('username','') if form }}" placeholder="ej. pirata_nova" />
+          <p class="hint">3 a 20 caracteres: letras, números o guion bajo.</p></div>
+        <div class="field"><label class="f" for="rg-email">Correo electrónico</label>
+          <input class="inp" id="rg-email" name="email" type="email" required autocomplete="email" value="{{ form.get('email','') if form }}" placeholder="tucorreo@ejemplo.com" />
+          <p class="hint">Una sola cuenta por correo.</p></div>
+        <div class="grid g2" style="gap:12px">
+          <div class="field"><label class="f" for="rg-pass">Contraseña</label>
+            <div class="pw-wrap"><input class="inp" id="rg-pass" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" />
+              <button class="pw-toggle" type="button" data-pw="rg-pass">Ver</button></div></div>
+          <div class="field"><label class="f" for="rg-pass2">Confirmar contraseña</label>
+            <input class="inp" id="rg-pass2" name="password2" type="password" required autocomplete="new-password" placeholder="Repite tu contraseña" /></div>
+        </div>
+        <div class="field"><label class="f" for="rg-ref">Código de invitación (opcional)</label>
+          <input class="inp" id="rg-ref" name="ref" type="text" maxlength="20" value="{{ ref or '' }}" placeholder="Código o usuario de quien te invitó" />
+          <p class="hint">Si alguien te invitó, su 5% sale del reparto de cada tarea tuya que se apruebe (no te resta nada a ti).</p></div>
+        <label class="checkline"><input type="checkbox" name="accept" required /> <span>Acepto los <a href="{{ url_for('u.terms') }}" target="_blank">Términos del servicio</a> y la <a href="{{ url_for('u.privacy') }}" target="_blank">Política de privacidad</a>.</span></label>
+        {{ m.captcha() }}
+        <button class="btn btn-gold btn-block mt" type="submit">Crear mi cuenta</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

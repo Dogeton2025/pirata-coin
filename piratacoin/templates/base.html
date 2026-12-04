@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>{% block title %}{{ site_name }}{% endblock %} · Pirata Coin</title>
+  <link rel="icon" type="image/webp" href="{{ url_for('static', filename='img/logo-coin.webp') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pirata.css') }}" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><img src="{{ url_for('static', filename='img/' ~ bg|default('portada-1.webp')) }}" alt="" /></div>
+  <div class="ambient-shade" aria-hidden="true"></div>
+  <canvas id="particles" aria-hidden="true"></canvas>
+
+  <button class="support-fab" id="support-open" type="button" aria-haspopup="dialog" aria-label="Abrir soporte de Pirata Coin">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-9 9H7V9h4v2Zm6 0h-4V9h4v2Z"/></svg>
+    <span>Soporte</span>
+  </button>
+
+  <header class="site">
+    <div class="wrap site-in">
+      <a class="brand" href="{{ url_for('u.dashboard') if me else url_for('u.index') }}">
+        <img src="{{ url_for('static', filename='img/logo-coin.webp') }}" alt="Moneda dorada oficial de Pirata Coin" />
+        <span><span class="bname">PIRATA <em>COIN</em></span><small>FUTURISTIC CYBER PIRATE</small></span>
+      </a>
+      <button class="hamb" id="hamb" aria-label="Abrir menú" aria-expanded="false">☰</button>
+      <nav class="pub" id="main-nav" aria-label="Navegación principal">
+        {% set home = url_for('u.index') %}
+        <a href="{{ home }}#como-funciona">Cómo funciona</a>
+        <a href="{{ home }}#catalogo">Misiones</a>
+        <a href="{{ home }}#tesoro">El Tesoro</a>
+        <a href="{{ home }}#juego">El Juego</a>
+        <a href="{{ home }}#tripulacion">Tripulación</a>
+        <a href="{{ home }}#comunidad">Comunidad</a>
+        <a href="{{ home }}#publicidad">Publicidad</a>
+        <a href="{{ home }}#faq">FAQ</a>
+        {% if me %}
+        <span class="userchip">
+          <img class="avatar" src="{{ url_for('static', filename='img/logo-coin.webp') }}" alt="" />
+          <span><span class="uname">{{ me['display_name'] or me['username'] }}</span><br /><span class="ubal">{{ me['balance_earn']|usd }}</span></span>
+          <a class="btn btn-gold btn-sm" href="{{ url_for('u.dashboard') }}">Mi panel</a>
+          <form class="nav-form" method="post" action="{{ url_for('u.logout') }}">{{ m.csrf() }}<button class="btn btn-ghost btn-sm" type="submit">Salir</button></form>
+        </span>
+        {% else %}
+        <span class="flexrow" style="gap:8px">
+          <a class="btn btn-cyan btn-sm" href="{{ url_for('u.login') }}">Iniciar sesión</a>
+          <a class="btn btn-gold btn-sm" href="{{ url_for('u.register') }}">Crear cuenta</a>
+        </span>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}{% if msgs %}
+  <div class="flashes" role="status" aria-live="polite">{% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}</div>
+  {% endif %}{% endwith %}
+
+  <main class="view on">
+  {% block body %}{% endblock %}
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <a class="brand" href="{{ url_for('u.index') }}">
+            <img src="{{ url_for('static', filename='img/logo-coin.webp') }}" alt="Moneda dorada oficial de Pirata Coin" />
+            <span><span class="bname">PIRATA <em>COIN</em></span><small>FUTURISTIC CYBER PIRATE</small></span>
+          </a>
+          <p style="color:var(--grey);max-width:340px">Gana dinero por internet de manera directa completando tareas encargadas por la misma comunidad. Explora. Completa. Desbloquea tu recompensa.</p>
+        </div>
+        <div>
+          <h4>Explorar</h4>
+          <a href="{{ home }}#como-funciona">Cómo funciona</a>
+          <a href="{{ home }}#catalogo">Tipos de tareas</a>
+          <a href="{{ home }}#tesoro">Distribución del Tesoro</a>
+          <a href="{{ home }}#tripulacion">La Tripulación</a>
+          <a href="{{ home }}#comunidad">Grupo de la comunidad</a>
+          <a href="{{ home }}#faq">Preguntas frecuentes</a>
+        </div>
+        <div>
+          <h4>Legal</h4>
+          <a href="{{ url_for('u.terms') }}">Términos del servicio</a>
+          <a href="{{ url_for('u.privacy') }}">Política de privacidad</a>
+          <a href="#" id="foot-support">Soporte</a>
+          <a href="{{ home }}#redes">Redes oficiales</a>
+        </div>
+      </div>
+      <div class="legal-line">
+        <span>© 2026 Pirata Coin · Plataforma comunitaria de tareas y recompensas. Sin ingresos garantizados: ganas por el trabajo completado y aprobado.</span>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="modal" id="modal-support" aria-labelledby="support-title">
+    <div class="modal-in">
+      <h3 id="support-title" class="orb">Soporte de Pirata Coin</h3>
+      <p style="color:#c9d4f2;margin-top:0">Cuéntanos tu caso y déjanos tu correo. El equipo de soporte revisa los mensajes por orden de llegada.</p>
+      <form method="post" action="{{ url_for('u.support') }}">
+        {{ m.csrf() }}
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="field"><label class="f" for="sp-email">Tu correo electrónico</label>
+          <input class="inp" id="sp-email" name="email" type="email" required autocomplete="email" value="{{ me['email'] if me else '' }}" placeholder="tucorreo@ejemplo.com" /></div>
+        <div class="field"><label class="f" for="sp-topic">Asunto</label>
+          <select class="inp" id="sp-topic" name="topic"><option>Cuenta y acceso</option><option>Misiones y evidencias</option><option>Cartera, depósitos y retiros</option><option>Campañas y publicidad</option><option>Reservar un banner en la portada</option><option>Grupo de la comunidad</option><option>Otro asunto</option></select></div>
+        <div class="field"><label class="f" for="sp-msg">Tu mensaje</label>
+          <textarea class="inp" id="sp-msg" name="message" rows="4" required minlength="10" maxlength="2000" placeholder="Describe tu problema o tu pregunta con el mayor detalle posible…"></textarea></div>
+        <button class="btn btn-gold btn-block" type="submit">Enviar mensaje a soporte</button>
+        <p class="hint mt" style="text-align:center;margin-bottom:0">Al enviar verás: «Se le respondera desde el equipo de soporte en cuanto sea posible. Espere respuesta.»</p>
+      </form>
+      <div class="flexrow mt"><button class="btn btn-ghost" type="button" data-close-modal>Cancelar</button></div>
+    </div>
+  </dialog>
+
+  {% if reward_flash %}
+  <div id="reward-overlay" class="show" role="status" aria-live="polite" data-autohide>
+    <div class="rw"><img src="{{ url_for('static', filename='img/logo-coin.webp') }}" alt="" />
+      <div class="amt">+ {{ reward_flash|usd }}</div><div class="txt">¡Recompensa desbloqueada!</div></div>
+  </div>
+  {% endif %}
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

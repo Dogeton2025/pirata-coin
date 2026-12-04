@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kicker">Plataforma comunitaria de tareas y recompensas</div>
+      <h1>PIRATA <span class="goldword">COIN</span></h1>
+      <div class="slogan">EXPLORA. COMPLETA. DESBLOQUEA TU RECOMPENSA.</div>
+      <p class="lead">Gana dinero por internet de manera directa completando tareas encargadas por la misma comunidad. Explora misiones disponibles, sigue sus instrucciones y recibe recompensas cuando tu trabajo sea revisado y aprobado.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-gold" href="{{ url_for('u.register') }}">Crear cuenta gratis</a>
+        <a class="btn btn-cyan" href="{{ url_for('u.login') }}">Iniciar sesión</a>
+      </div>
+      <div class="hero-facts">
+        <span class="factchip"><b>{{ n_nets }}</b> redes con misiones</span>
+        <span class="factchip"><b>{{ n_actions }}</b> acciones en el catálogo</span>
+        {% if dist %}{% for i in dist if i['key']=='worker' %}<span class="factchip"><b>{{ i['bp']|pct }}</b> del pago es para ti</span>{% endfor %}{% endif %}
+        <span class="factchip"><b>0%</b> comisión en depósitos</span>
+      </div>
+    </div>
+    <div class="coin-stage">
+      <div class="cover"><img src="{{ url_for('static', filename='img/portada-2.webp') }}" alt="Moneda dorada gigante de Pirata Coin junto a un galeón y un cofre del tesoro" /></div>
+      <div class="coin3d">
+        <span class="ring r1"></span><span class="ring r2"></span>
+        <img src="{{ url_for('static', filename='img/logo-coin.webp') }}" alt="Moneda dorada oficial de Pirata Coin con su símbolo central" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block ad-zone" id="publicidad" style="padding-top:0">
+  <div class="wrap">
+    <div class="panel gold ad-panel">
+      <span class="ad-tag">PROMOCIÓN PAGADA</span>
+      <div class="ad-layout">
+        <a class="ad-side ad-side-l" href="https://www.ipweb.pro/es/?Michelino" target="_blank" rel="sponsored noopener" aria-label="IPWeb — promoción pagada (se abre en una pestaña nueva)">
+          <img src="{{ url_for('static', filename='img/banner-ipweb-lado.png') }}" width="240" height="400" alt="Banner publicitario de IPWeb" loading="lazy" /></a>
+        <div class="ad-main">
+          <div class="ad-slots">
+            <a class="ad-slot" href="https://www.ipweb.pro/es/?Michelino" target="_blank" rel="sponsored noopener" aria-label="IPWeb — promoción pagada">
+              <img src="{{ url_for('static', filename='img/banner-ipweb-468x60-1.png') }}" width="468" height="60" alt="Banner publicitario de IPWeb" loading="lazy" /></a>
+            <a class="ad-slot" href="https://www.ipweb.pro/es/?Michelino" target="_blank" rel="sponsored noopener" aria-label="IPWeb — promoción pagada">
+              <img src="{{ url_for('static', filename='img/banner-ipweb-468x60-2.png') }}" width="468" height="60" alt="Banner publicitario de IPWeb" loading="lazy" /></a>
+          </div>
+          <p class="ad-note">Este es un <b>espacio publicitario de pago</b> de la página principal: lo ve todo el que visita la web, sin necesidad de registrarse. ¿Quieres que tu banner aparezca aquí? Cuesta <b>{{ banner_price|usd }} por cada 24 horas</b>: escríbenos y reservamos tu espacio.</p>
+          <button class="btn btn-gold btn-sm mt" type="button" data-open-support="Reservar un banner en la portada">Quiero anunciar mi banner aquí</button>
+        </div>
+        <a class="ad-side ad-side-r" href="https://teaserfast.ru/u/Michelino" target="_blank" rel="sponsored noopener" aria-label="TeaserFast — promoción pagada">
+          <img src="{{ url_for('static', filename='img/banner-teasefast.webp') }}" width="240" height="427" alt="Banner publicitario de TeaserFast: gana rublos gratis solo por ver anuncios en tu navegador web" loading="lazy" /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="como-funciona">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="kicker">La ruta del tesoro</div><h2>¿CÓMO <span class="gv">FUNCIONA?</span></h2>
+      <p>Cuatro pasos y estás navegando. Sin promesas mágicas: completas tareas reales de la comunidad y cobras cuando tu evidencia es aprobada.</p></div>
+    <div class="grid g4">
+      <div class="panel card hoverlift reveal"><div class="step-num">01</div><h3>Crea tu cuenta</h3><p>Regístrate con tu correo en menos de un minuto. Una sola cuenta por correo.</p></div>
+      <div class="panel card hoverlift reveal"><div class="step-num">02</div><h3>Explora misiones</h3><p>Elige tareas en TikTok, YouTube, Telegram, Instagram, Facebook, X, WhatsApp o tráfico web.</p></div>
+      <div class="panel card hoverlift reveal"><div class="step-num">03</div><h3>Completa y envía evidencia</h3><p>Sigue las instrucciones de la misión y envía tu captura como prueba.</p></div>
+      <div class="panel card hoverlift reveal"><div class="step-num">04</div><h3>Recibe tu recompensa</h3><p>Solo al aprobarse tu evidencia, la recompensa se acredita en tu cartera de ganancias.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="catalogo">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="kicker">Centro de misiones</div><h2>TIPOS DE <span class="gv">TAREAS</span> Y PRECIOS</h2>
+      <p>Catálogo oficial de acciones con su precio en USD por acción. Los anunciantes pagan estos precios; el reparto del tesoro decide cuánto llega a cada pirata.</p></div>
+    <div class="grid g3">
+      {% for p, rows in cat.items() if rows %}
+      <article class="panel card hoverlift reveal">
+        <div class="net-head">{{ m.netic(p) }}<h3>{{ PLATFORMS[p]['name'] }}</h3></div>
+        {% for r in rows %}<div class="price-row"><span>{{ r['label'] }}</span><span class="pr">{{ r['price']|usd }}</span></div>{% endfor %}
+      </article>
+      {% endfor %}
+      <article class="panel card hoverlift reveal" style="border-color:rgba(245,184,46,.55)">
+        <div class="net-head"><span class="net-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F5B82E" d="M3 10v4a1 1 0 0 0 1 1h2l4 5V5L6 9H4a1 1 0 0 0-1 1Zm13.5 2a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15ZM19 5.5v13a5.5 5.5 0 0 0 0-13Z"/></svg></span><h3>Publicidad</h3></div>
+        <div class="price-row"><span>Colocar banner publicitario</span><span class="pr">{{ banner_price|usd }} / 24 h</span></div>
+        <p style="color:var(--grey);margin:.55rem 0 0;font-size:.92rem">Tu banner en el espacio «Promoción pagada» de esta página principal. Se contrata por días: 7 días = {{ (banner_price*7)|usd }} · 30 días = {{ (banner_price*30)|usd }}.</p>
+        <button class="btn btn-gold btn-sm btn-block mt" type="button" data-open-support="Reservar un banner en la portada">Reservar mi banner</button>
+      </article>
+    </div>
+    <p class="hint mt reveal" style="text-align:center">Por política de la plataforma, no se ofrecen como servicios pagados los comentarios negativos ni los reportes de cuentas: pueden usarse para hostigar a terceros.</p>
+  </div>
+</section>
+
+<section class="block" id="tesoro">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="kicker">Transparencia ante todo</div><h2>DISTRIBUCIÓN <span class="gg">DEL TESORO</span></h2>
+      <p>Así se reparte el 100% de lo que paga un anunciante por cada tarea completada y aprobada. Toca cada parte de la rueda para ver el detalle.</p></div>
+    {% if dist %}
+    <div class="panel reveal">
+      <div class="donut-flex">
+        <div class="donut-box">
+          <svg id="donut" viewBox="0 0 200 200" role="img" aria-label="Rueda de reparto: {% for i in dist %}{{ i['label'] }} {{ i['bp']|pct }}{{ ', ' if not loop.last }}{% endfor %}"></svg>
+          <div class="donut-center"><span class="big" id="donut-pct"></span><span class="lbl" id="donut-lbl"></span></div>
+        </div>
+        <div>
+          <div class="legend" id="donut-legend"></div>
+          <div class="calc-row"><div class="field" style="margin:0"><label class="f" for="calc-amount">Prueba con un pago de… (USD)</label>
+            <input class="inp" id="calc-amount" type="number" min="0" step="1" value="100" style="width:170px" /></div></div>
+          <div class="calc-out" id="calc-out"></div>
+          <p class="hint mt">Si el trabajador no tiene referente, el 5% de invitación se asigna a la empresa. El trabajador recibe su parte como saldo disponible solo cuando la tarea y su evidencia han sido aprobadas.</p>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="panel reveal" style="text-align:center"><h3>Distribución en configuración</h3><p class="hint">El equipo está terminando de configurar el reparto. Aquí aparecerá cuando esté publicado.</p></div>
+    {% endif %}
+    <div class="divider-img mt reveal"><img src="{{ url_for('static', filename='img/portada-3.webp') }}" alt="Centro de mando holográfico con galeones de luz y un cofre de monedas" loading="lazy" /></div>
+  </div>
+</section>
+
+<section class="block" id="juego">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="kicker">Solo para miembros registrados</div><h2>CIBER-PIRATA: <span class="gg">MAR DE COMISIONES</span></h2>
+      <p>El juego de Pirata Coin. Cada tarea aprobada deja un 5% en el <b>Fondo del Mar</b>, y ese fondo llueve en cofres de oro que los miembros cazan navegando. Se juega únicamente desde esta web y con tu cuenta.</p></div>
+    <div class="panel gold game-panel reveal">
+      <div class="grid g3">
+        <div class="calc-cell"><small>1 · Se completa una tarea</small><b>El 5% de cada pago aprobado va al Fondo del Mar.</b></div>
+        <div class="calc-cell"><small>2 · Llueve el tesoro</small><b>Al llegar a $0.010 caen 10 cofres reales de $0.001 con señuelos vacíos.</b></div>
+        <div class="calc-cell"><small>3 · Cobra tu botín</small><b>Sobrevive 45 s con el botín caliente y atraca en un puerto: pasa a tu cartera.</b></div>
+      </div>
+      <ul class="hint game-rules">
+        <li>Navega con WASD / flechas (móvil: joystick), dispara con Espacio, abre cofres con E o pasando por encima. <b>Shift</b> = A toda vela.</li>
+        <li>Si te hunden, sueltas tu botín y vuelve al Fondo del Mar. Cada cofre lo gana un solo pirata: el primero que llegue.</li>
+        <li>Solo pueden jugar los usuarios con cuenta. Los premios son variables y dependen de las tareas que se completen: no son ingresos garantizados.</li>
+      </ul>
+      <div class="cta-row" style="text-align:center;margin-top:16px">
+        {% if me %}<a class="btn btn-gold" href="{{ url_for('g.play') }}">Entrar al Mar de las Comisiones</a>
+        {% else %}<a class="btn btn-gold" href="{{ url_for('u.register') }}">Crea tu cuenta para jugar</a> <a class="btn btn-ghost" href="{{ url_for('u.login', next='/juego') }}">Ya tengo cuenta</a>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="redes">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="kicker">Canales oficiales</div><h2>NUESTRA TRIPULACIÓN <span class="gv">EN LAS REDES</span></h2>
+      <p>Sigue los canales oficiales para enterarte de nuevas misiones, campañas y avisos de la flota.</p></div>
+    <div class="grid g3">
+      {% for l in links %}
+      <article class="panel card soc-card hoverlift reveal">{{ m.netic(l['key']) }}<h3>{{ l['name'] }}</h3><p>{{ l['description'] }}</p>
+        {% if l['url'] %}<a class="btn btn-cyan btn-sm btn-block mt" href="{{ l['url'] }}" target="_blank" rel="noopener">Visitar {{ l['name'] }}</a>
+        {% else %}<div class="pending">Enlace pendiente de configuración</div><button class="btn btn-ghost btn-sm btn-block mt" type="button" disabled>Visitar · próximamente</button>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="block" id="comunidad">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="kicker">Todos a bordo</div><h2>GRUPO DE LA <span class="gv">COMUNIDAD</span></h2>
+      <p>El punto de encuentro oficial de los piratas de Pirata Coin, fuera de la plataforma.</p></div>
+    <div class="panel violet reveal"><div class="group-grid">
+      <div>
+        <h3 style="margin-top:0;font-size:1.3rem">Únete al grupo oficial de la comunidad en Telegram</h3>
+        <p style="color:var(--grey);margin:0">En el grupo de la comunidad de Telegram la tripulación comparte el día a día de Pirata Coin: se avisa de las novedades, se resuelven dudas entre piratas y ningún marinero navega solo.</p>
+        <ul class="ticks"><li>Avisos de misiones nuevas y campañas destacadas</li><li>Ayuda entre piratas y resolución de dudas rápidas</li><li>Canal oficial de Telegram con las novedades de la plataforma</li><li>Moderado por el Almirante de Comunidad, Reinier Jomarrón</li></ul>
+      </div>
+      <div class="group-join">
+        <span class="big-ic">{{ m.netic('telegram', 64) }}</span>
+        <a class="btn btn-violet btn-block" href="{{ group_url }}" target="_blank" rel="noopener">Unirme al grupo de la comunidad</a>
+        <a class="btn btn-cyan btn-block mt" href="{{ channel_url }}" target="_blank" rel="noopener">Ir al canal oficial</a>
+        <p class="hint mt" style="margin-bottom:0">Grupo y canal se abren en Telegram, en una pestaña nueva.</p>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<section class="block" id="tripulacion">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="kicker">Mando de la flota</div><h2>LA TRIPULACIÓN <span class="gg">OFICIAL</span></h2><p>Conoce al equipo detrás de Pirata Coin.</p></div>
+    {% for c in [captain] if captain %}
+    <div class="panel gold captain-panel reveal" style="margin-bottom:18px">
+      <div class="rank-frame rf-capitan">
+        <img class="photo" src="{{ photo_url(c['photo_file']) }}" alt="Foto de {{ c['name'] }}" />
+        {% if c['frame_file'] %}<img class="frame" src="{{ static_img(c['frame_file']) }}" alt="" aria-hidden="true" />{% endif %}
+        <h3 class="name-plate">{{ c['name'] }}</h3>
+      </div>
+      <div class="captain-name"><span>{{ c['rname'] }}{% if c['role'] %} · {{ c['role'] }}{% endif %}</span></div>
+      {% if c['bio'] %}<p style="text-align:center;color:var(--grey);max-width:520px;margin:14px auto 0">{{ c['bio'] }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="grid g3">
+      {% for c in others %}
+      <article class="panel crew-card hoverlift reveal" style="border-color:{{ c['color'] }}88;--glow:{{ c['color'] }}88">
+        <div class="rank-frame rf-{{ c['rkey'] }}">
+          <img class="photo" src="{{ photo_url(c['photo_file']) }}" alt="Foto de {{ c['name'] }}" loading="lazy" />
+          {% if c['frame_file'] %}<img class="frame" src="{{ static_img(c['frame_file']) }}" alt="" aria-hidden="true" loading="lazy" />{% endif %}
+          <h3 class="name-plate">{{ c['name'] }}</h3>
+        </div>
+        <div class="crew-role" style="color:{{ c['color'] }}">{{ c['rname'] }}{% if c['role'] %} · {{ c['role'] }}{% endif %}</div>
+        {% if c['bio'] %}<p style="color:var(--grey);margin-top:.6rem">{{ c['bio'] }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    <div class="panel violet mt reveal" style="text-align:center"><span class="raj" style="font-weight:700;font-size:1.25rem;letter-spacing:.04em">⚓ Juntos navegamos hacia un futuro lleno de recompensas</span></div>
+    <div class="divider-img mt reveal"><img src="{{ url_for('static', filename='img/portada-4.webp') }}" alt="La tripulación pirata frente a su galeón bajo un cielo estrellado" loading="lazy" /></div>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <div class="wrap">
+    <div class="sec-head reveal"><div class="kicker">Dudas de a bordo</div><h2>PREGUNTAS <span class="gm">FRECUENTES</span></h2></div>
+    <div style="max-width:820px;margin:0 auto">
+      <details class="faq reveal"><summary>¿Cómo gano dinero en Pirata Coin?</summary><div class="body">Completando misiones encargadas por la comunidad y por anunciantes. Cada acción tiene un precio público en USD. Envías tu captura y, cuando es revisada y aprobada, recibes tu parte del pago ({% for i in dist if i['key']=='worker' %}{{ i['bp']|pct }}{% else %}60%{% endfor %} con el reparto actual) en tu cartera de ganancias.</div></details>
+      <details class="faq reveal"><summary>¿Cuándo recibo mi recompensa?</summary><div class="body">Solo cuando tu tarea y tu evidencia han sido aprobadas. Antes de la aprobación, el importe aparece como recompensa pendiente; nunca se acredita por adelantado.</div></details>
+      <details class="faq reveal"><summary>¿Qué diferencia hay entre mis dos saldos?</summary><div class="body">Tu <b>saldo de ganancias</b> es lo que has ganado con misiones aprobadas y puedes retirar. Tu <b>saldo publicitario</b> es el que cargas con depósitos para pagar tus campañas. Están separados y nunca se mezclan.</div></details>
+      <details class="faq reveal"><summary>¿Cuánto cuesta depositar y retirar?</summary><div class="body">Depositar no tiene comisión de Pirata Coin (0%). Retirar tiene una comisión del 10% sobre el importe solicitado: si retiras USD 10, la comisión es USD 1 y recibes USD 9 netos. Antes de confirmar verás importe, comisión y neto. Retiro mínimo: USD 2.</div></details>
+      <details class="faq reveal"><summary>¿Cómo funcionan los referidos?</summary><div class="body">Comparte tu enlace personal. Cuando alguien que invitaste completa una tarea y se aprueba, recibes automáticamente el 5% del pago de esa tarea. Si un trabajador no tiene referente, ese 5% se asigna a la empresa.</div></details>
+      <details class="faq reveal"><summary>¿Qué cuentas sociales puedo usar?</summary><div class="body">Cuentas con al menos un mes de antigüedad, foto de perfil y tres publicaciones o más. Cada cuenta se revisa manualmente: envías una captura de tu perfil y el equipo la verifica. Nunca te pediremos tus contraseñas sociales.</div></details>
+      <details class="faq reveal"><summary>¿Puedo crear mis propias campañas?</summary><div class="body">Sí. Eliges red, acción, cantidad y la URL de tu publicación. Antes de pagar verás precio unitario, total y reparto. La URL debe pertenecer a la red elegida; si no coincide, la campaña no se crea.</div></details>
+      <details class="faq reveal"><summary>¿Pirata Coin garantiza ingresos?</summary><div class="body">No. Pirata Coin no promete ingresos garantizados, empleo ni rentabilidad fija: ganas por el trabajo que completas y es aprobado. No es un banco, una bolsa, un casino ni una inversión.</div></details>
+      <details class="faq reveal"><summary>¿Puedo anunciarme en la página principal?</summary><div class="body">Sí, en el espacio «Promoción pagada»: {{ banner_price|usd }} por cada 24 horas. Escríbenos desde Soporte para reservarlo.</div></details>
+      <details class="faq reveal"><summary>¿Puedo tener varias cuentas?</summary><div class="body">No. Solo se permite una cuenta por correo electrónico y una wallet por cuenta, para que el reparto sea justo para toda la tripulación. Quien intente hacer trampa puede ser baneado y perder su saldo.</div></details>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}{% if dist %}<script type="application/json" id="dist-items">{{ dist_json|safe }}</script>{% endif %}{% endblock %}

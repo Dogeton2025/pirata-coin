@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Panel{% endblock %}
+{% set bg = 'portada-6.webp' %}
+{% block body %}<div class="wrap">
+{% include "_appbar.html" %}
+<div class="flexrow mb"><div><div class="kicker">Centro de mando</div>
+  <h2 style="margin:.2rem 0 0;font-size:1.7rem">Ahoy, <span style="color:var(--gold)" class="neon-gold">{{ me['display_name'] or me['username'] }}</span></h2></div>
+  <span class="spacer"></span>
+  <img src="{{ url_for('static', filename='img/holograma.webp') }}" alt="Plataforma holográfica de Pirata Coin" style="width:74px;height:74px;object-fit:cover;border-radius:14px;border:1px solid var(--line)" /></div>
+<div class="grid g4">
+  <div class="panel stat-card gold"><div class="lbl">Ganancias disponibles</div><div class="num gold">{{ me['balance_earn']|usd }}</div><div class="sub">Saldo retirable de misiones aprobadas</div></div>
+  <div class="panel stat-card"><div class="lbl">Recompensas pendientes</div><div class="num cyan">{{ pending_amt|usd }}</div><div class="sub">{{ stats['pend'] }} evidencia(s) en revisión</div></div>
+  <div class="panel stat-card violet"><div class="lbl">Saldo publicitario</div><div class="num violet">{{ me['balance_ads']|usd }}</div><div class="sub">Para pagar tus campañas · separado</div></div>
+  <div class="panel stat-card"><div class="lbl">Misiones aprobadas</div><div class="num green">{{ stats['ok'] }}</div><div class="sub">{{ stats['bad'] }} rechazada(s)</div></div>
+</div>
+<div class="grid g2 mt">
+  <div class="panel"><h3 style="margin-top:0">Tu travesía · Nivel <span style="color:var(--gold)" class="neon-gold">{{ lvl['name'] }}</span></h3>
+    <p class="hint">{% if lvl['next'] %}Te faltan {{ lvl['need'] - stats['ok'] }} misión(es) aprobada(s) para ser {{ lvl['next'] }}.{% else %}¡Has alcanzado el rango máximo!{% endif %}</p>
+    <div class="progress"><i style="width:{{ lvl['pct'] }}%"></i></div>
+    <p class="hint">Hay {{ open_tasks }} campaña(s) activa(s) en la comunidad.</p>
+    <div class="flexrow mt"><a class="btn btn-gold btn-sm" href="{{ url_for('u.tasks') }}">Explorar misiones</a>
+      <a class="btn btn-cyan btn-sm" href="{{ url_for('u.wallet') }}">Ir a mi cartera</a>
+      <a class="btn btn-violet btn-sm" href="{{ url_for('u.referrals') }}">Invitar piratas</a></div></div>
+  <div class="panel"><h3 style="margin-top:0">Actividad reciente</h3>
+    {% for r in recent %}<div class="flexrow" style="justify-content:space-between;border-bottom:1px solid rgba(147,162,200,.14);padding:.45rem 0">
+      <span><b class="raj" style="font-size:1rem">{{ r['note'] or r['kind'] }}</b><br /><span class="hint">{{ r['created_at']|dt }}</span></span>
+      <span class="{{ 'mov-neg' if r['amount'] < 0 else 'mov-pos' }}">{{ '+' if r['amount'] > 0 }}{{ r['amount']|usd }}</span></div>
+    {% else %}<div class="empty"><b>Sin actividad todavía</b>Completa tu primera misión para ver movimientos aquí.</div>{% endfor %}</div>
+</div>
+<div class="divider-img mt"><img src="{{ url_for('static', filename='img/portada-6.webp') }}" alt="Galeón de Pirata Coin llegando a la fortaleza de la isla bajo las estrellas" loading="lazy" /></div>
+</div>{% endblock %}

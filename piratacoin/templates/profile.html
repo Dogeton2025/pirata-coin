@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Perfil{% endblock %}
+{% block body %}<div class="wrap">
+{% include "_appbar.html" %}
+<div class="sec-head" style="text-align:left;margin:0 0 18px"><div class="kicker">Tu camarote</div><h2 style="font-size:1.8rem">PERFIL Y <span class="gv">SEGURIDAD</span></h2></div>
+<div class="grid g2" style="align-items:start">
+  <div>
+    <div class="panel"><h3 style="margin-top:0">Datos de la cuenta</h3>
+      <form method="post" action="{{ url_for('u.set_name') }}">{{ m.csrf() }}
+        <div class="field"><label class="f" for="pf-name">Nombre</label><input class="inp" id="pf-name" name="name" value="{{ me['display_name'] or '' }}" maxlength="60" /></div>
+        <div class="field"><label class="f">Usuario</label><input class="inp" value="{{ me['username'] }}" disabled /></div>
+        <div class="field"><label class="f">Correo electrónico</label><input class="inp" value="{{ me['email'] }}" disabled /><p class="hint">Tu correo es tu identificador único y no se puede cambiar aquí.</p></div>
+        <div class="field"><label class="f">Tu código de invitación</label><input class="inp" value="{{ me['code'] }}" disabled /></div>
+        <button class="btn btn-cyan btn-block" type="submit">Guardar nombre</button></form></div>
+    <div class="panel mt"><h3 style="margin-top:0">Wallet para retiros</h3>
+      <p class="hint">Una wallet por cuenta; no puede repetirse en otra cuenta. Actual: <b>{{ me['wallet'] or 'ninguna' }}</b>{% if me['wallet'] %} ({{ 'Solana' if me['wallet_net']=='sol' else 'BNB Smart Chain' }}){% endif %}</p>
+      {% if pending_w %}<p class="hint">Tienes un retiro en proceso: no puedes cambiar la wallet ahora.</p>{% else %}
+      <form method="post" action="{{ url_for('u.set_wallet') }}">{{ m.csrf() }}
+        <div class="field"><label class="f" for="w-net">Red</label><select class="inp" id="w-net" name="network"><option value="sol">Solana (USDT)</option><option value="bsc">BNB Smart Chain (USDT BEP20)</option></select></div>
+        <div class="field"><label class="f" for="w-addr">Dirección de tu wallet</label><input class="inp" id="w-addr" name="wallet" required autocomplete="off" placeholder="Pega tu dirección" /></div>
+        <div class="field"><label class="f" for="w-pw">Tu contraseña actual</label><input class="inp" id="w-pw" name="password" type="password" required autocomplete="current-password" /></div>
+        <button class="btn btn-gold btn-block" type="submit">Guardar wallet</button></form>{% endif %}</div>
+  </div>
+  <div>
+    <div class="panel violet"><h3 style="margin-top:0">Redes sociales vinculadas</h3>
+      <p class="hint">Para hacer misiones, tu cuenta debe tener <b>1 mes o más</b> de antigüedad, foto de perfil y <b>3 publicaciones o más</b>. Sube una captura de tu perfil donde se vea todo eso: un administrador la revisará. Nunca te pediremos contraseñas.</p>
+      {% for p in social %}{% set a = accounts.get(p) %}
+      <div style="border-top:1px solid rgba(147,162,200,.2);padding:.7rem 0">
+        <div class="flexrow">{{ m.netic(p) }}<b class="raj">{{ p|plat }}</b>
+          {% if a %}<span class="tag">@{{ a['handle'] }}</span>{{ m.status(a['status']) }}{% endif %}</div>
+        {% if a and a['status'] == 'rejected' and a['review_note'] %}<p class="hint" style="color:var(--coral)">Motivo: {{ a['review_note'] }}</p>{% endif %}
+        {% if not a or a['status'] == 'rejected' %}
+        <form method="post" action="{{ url_for('u.link_social') }}" enctype="multipart/form-data" class="mt">{{ m.csrf() }}
+          <input type="hidden" name="platform" value="{{ p }}" />
+          <div class="field"><label class="f" for="h-{{ p }}">Tu usuario en {{ p|plat }}</label><input class="inp" id="h-{{ p }}" name="handle" required placeholder="mi_cuenta" /></div>
+          <div class="field"><label class="f" for="pr-{{ p }}">Captura de tu perfil</label><input class="inp" id="pr-{{ p }}" name="proof" type="file" accept="image/png,image/jpeg,image/webp" required /></div>
+          <button class="btn btn-cyan btn-sm" type="submit">Enviar a revisión</button></form>
+        {% elif a['status'] == 'pending' %}<p class="hint">En revisión por el equipo.</p>{% endif %}
+      </div>{% endfor %}
+    </div>
+    <div class="panel mt"><h3 style="margin-top:0">Cambiar contraseña</h3>
+      <form method="post" action="{{ url_for('u.change_password') }}">{{ m.csrf() }}
+        <div class="field"><label class="f" for="pw-cur">Contraseña actual</label><input class="inp" id="pw-cur" name="current" type="password" required autocomplete="current-password" /></div>
+        <div class="field"><label class="f" for="pw-new">Nueva contraseña</label><input class="inp" id="pw-new" name="new" type="password" required minlength="8" autocomplete="new-password" placeholder="Mínimo 8 caracteres" /></div>
+        <button class="btn btn-violet btn-block" type="submit">Actualizar contraseña</button></form></div>
+  </div>
+</div></div>{% endblock %}

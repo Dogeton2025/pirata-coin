@@ -1,0 +1,15 @@
+{% set ep = request.endpoint or '' %}
+{% macro tab(endpoint, label, icon, extra='') -%}
+<a href="{{ url_for(endpoint) }}" class="{{ 'active' if ep == endpoint or (extra and ep in extra.split(',')) }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{{ icon }}"/></svg>{{ label }}</a>
+{%- endmacro %}
+<div class="appbar" role="navigation" aria-label="Secciones de tu cuenta">
+  {{ tab('u.dashboard','Panel','M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z') }}
+  {{ tab('u.tasks','Misiones','M12 2 3 6v2h18V6l-9-4ZM5 10v9H3v2h18v-2h-2v-9h-3v9h-3v-9h-3v9H7v-9H5Z','u.task_view') }}
+  {{ tab('u.my_tasks','Mis envíos','M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z') }}
+  {{ tab('g.play','Juego','M12 2 4 6v5c0 4.4 3 8.4 8 10 5-1.6 8-5.6 8-10V6l-8-4Zm0 5 3 3-3 6-3-6 3-3Z') }}
+  {{ tab('u.wallet','Cartera','M5 8h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Zm2-4h10a2 2 0 0 1 2 2v1H5V6a2 2 0 0 1 2-2Z') }}
+  {{ tab('u.ads','Campañas','M3 10v4a1 1 0 0 0 1 1h2l4 5V5L6 9H4a1 1 0 0 0-1 1Zm13.5 2a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15ZM19 5.5v13a5.5 5.5 0 0 0 0-13Z','u.ad_view') }}
+  {{ tab('u.referrals','Referidos','M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z') }}
+  {{ tab('u.profile','Perfil','M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z') }}
+  {% if me and me['is_admin'] %}<a href="{{ url_for('a.home') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm0 4a1.4 1.4 0 1 1 0 2.8A1.4 1.4 0 0 1 12 6Zm-3.5 12a3.5 3.5 0 0 1 7 0Z"/></svg>Admin</a>{% endif %}
+</div>

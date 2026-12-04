@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Referidos{% endblock %}
+{% block body %}<div class="wrap">
+{% include "_appbar.html" %}
+<div class="sec-head" style="text-align:left;margin:0 0 18px"><div class="kicker">Recluta tu tripulación</div><h2 style="font-size:1.8rem">MIS <span class="gg">REFERIDOS</span></h2>
+  <p>Invita amigos y gana el <b style="color:var(--gold)">5% del pago</b> de cada tarea que completen y se apruebe. No les resta nada a ellos: sale del reparto del tesoro.</p></div>
+<div class="panel gold"><label class="f" for="ref-link">Tu enlace de invitación</label>
+  <div class="ref-link"><input class="inp" id="ref-link" type="text" readonly value="{{ link }}" /><button class="btn btn-gold" type="button" id="ref-copy">Copiar enlace</button></div>
+  <p class="hint mt" style="margin-bottom:0">Tu código personal: <b>{{ me['code'] }}</b>. La comisión se acredita automáticamente a tu saldo al aprobarse las tareas de tus invitados.</p></div>
+<div class="grid g3 mt">
+  <div class="panel stat-card"><div class="lbl">Referidos válidos</div><div class="num cyan">{{ people|length }}</div><div class="sub">Piratas que se unieron con tu enlace</div></div>
+  <div class="panel stat-card"><div class="lbl">Comisiones ganadas</div><div class="num gold">{{ earned|usd }}</div><div class="sub">Total acreditado por tus referidos</div></div>
+  <div class="panel stat-card"><div class="lbl">Tu comisión</div><div class="num violet">5%</div><div class="sub">Del pago de cada tarea aprobada de tus referidos</div></div></div>
+<div class="grid g2 mt" style="align-items:start">
+  <div class="panel"><h3 style="margin-top:0">Tus invitados</h3>
+    {% if people %}<table class="tbl"><thead><tr><th>Usuario</th><th>Se unió</th><th>Aprobadas</th></tr></thead><tbody>{% for p in people %}<tr><td data-l="Usuario">{{ p['username'] }}</td><td data-l="Se unió">{{ p['created_at']|dt }}</td><td data-l="Aprobadas">{{ p['done'] }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty"><b>Aún no tienes invitados</b>Comparte tu enlace.</div>{% endif %}</div>
+  <div class="panel"><h3 style="margin-top:0">Historial de comisiones</h3>
+    {% if hist %}<table class="tbl"><thead><tr><th>Fecha</th><th>Concepto</th><th style="text-align:right">Comisión</th></tr></thead><tbody>{% for h in hist %}<tr><td data-l="Fecha">{{ h['created_at']|dt }}</td><td data-l="Concepto">{{ h['note'] }}</td><td data-l="Comisión" style="text-align:right"><span class="mov-pos">+{{ h['amount']|usd }}</span></td></tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty"><b>Sin comisiones todavía</b>Aparecerán cuando un invitado complete tareas aprobadas.</div>{% endif %}</div>
+</div></div>{% endblock %}

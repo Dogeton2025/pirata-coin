@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Mis envíos{% endblock %}
+{% block body %}<div class="wrap">
+{% include "_appbar.html" %}
+<div class="sec-head" style="text-align:left;margin:0 0 18px"><div class="kicker">Tu bitácora</div><h2 style="font-size:1.8rem">MIS <span class="gv">ENVÍOS</span></h2></div>
+<div class="panel">
+{% if rows %}<table class="tbl"><thead><tr><th>Fecha</th><th>Misión</th><th>Estado</th><th style="text-align:right">Recompensa</th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-l="Fecha">{{ (r['submitted_at'] or r['started_at'])|dt }}</td>
+  <td data-l="Misión">{{ r['label'] }} · {{ r['platform']|plat }}{% if r['reject_reason'] %}<br /><span class="hint">Motivo: {{ r['reject_reason'] }}</span>{% endif %}</td>
+  <td data-l="Estado">{{ m.status(r['status']) }}</td>
+  <td data-l="Recompensa" style="text-align:right"><span class="{{ 'mov-pos' if r['status']=='approved' else 'mov-pen' }}">{{ (r['reward'] if r['reward'] is not none else split_of(r))|usd }}</span></td></tr>{% endfor %}
+</tbody></table>
+{% else %}<div class="empty"><b>Sin envíos todavía</b>Cuando completes misiones aparecerán aquí.</div>{% endif %}
+</div></div>{% endblock %}

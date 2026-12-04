@@ -1,0 +1,31 @@
+{% macro netic(key, size=None) -%}
+<span class="net-ic"{% if size %} style="width:{{ size }}px;height:{{ size }}px"{% endif %}><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="{{ netcolor.get(key, '#00E5FF') }}" d="{{ netpath.get(key, netpath['website']) }}"/></svg></span>
+{%- endmacro %}
+
+{% macro captcha() -%}
+{% if turnstile_key %}
+<div class="cf-turnstile" data-sitekey="{{ turnstile_key }}" data-theme="dark"></div>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+{% else %}
+{% set cid = captcha_new() %}
+<div class="field">
+  <label class="f" for="cap-{{ cid[:6] }}">Verificación anti-bot (CAPTCHA)</label>
+  <div class="captcha-box" data-captcha>
+    <img src="{{ url_for('u.captcha_img', cid=cid) }}" alt="Imagen con el código de verificación" width="190" height="64" />
+    <input type="hidden" name="captcha_id" value="{{ cid }}" />
+    <input class="inp" id="cap-{{ cid[:6] }}" name="captcha_answer" maxlength="5" autocomplete="off" required placeholder="Código" />
+    <button type="button" data-captcha-refresh aria-label="Pedir otro código">↻</button>
+  </div>
+  <p class="hint">Escribe las 5 letras o números de la imagen. Se verifica en el servidor.</p>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro status(st) -%}
+{% set map = {'pending':('pendiente','pendiente'),'approved':('aprobada','aprobada'),'rejected':('rechazada','rechazada'),'started':('enviada','en curso'),
+  'paid':('aprobada','pagado'),'verified':('aprobada','verificada'),'active':('aprobada','activa'),'paused':('pendiente','pausada'),'review':('pendiente','en revisión'),
+  'completed':('enviada','completada'),'cancelled':('agotada','cancelada'),'open':('pendiente','abierto'),'closed':('agotada','cerrado')} %}
+{% set v = map.get(st, ('disponible', st)) %}<span class="status {{ v[0] }}">{{ v[1] }}</span>
+{%- endmacro %}
+
+{% macro csrf() -%}<input type="hidden" name="_csrf" value="{{ csrf_token() }}" />{%- endmacro %}

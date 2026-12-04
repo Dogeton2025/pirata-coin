@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Términos del servicio' if kind == 'terms' else 'Política de privacidad' }}{% endblock %}
+{% block body %}
+<div class="wrap" style="padding:34px 18px;max-width:860px">
+<div class="panel">
+{% if kind == 'terms' %}
+<h1 class="orb" style="font-size:1.6rem">Términos del servicio</h1>
+<p><b>1. Qué es Pirata Coin.</b> Una plataforma comunitaria donde los usuarios completan tareas encargadas por otros usuarios y anunciantes (acciones en redes sociales y visitas web) y reciben recompensas cuando su trabajo es revisado y aprobado. No es un banco, una bolsa, un casino ni un producto de inversión, y no promete ingresos garantizados, empleo ni rentabilidad fija. Las tareas dependen de las campañas disponibles.</p>
+<p><b>2. Cuentas.</b> Una sola cuenta por correo electrónico y una wallet por cuenta. Eres responsable de tu cuenta y de mantener tu contraseña en secreto. Nunca te pediremos contraseñas de redes sociales, claves privadas ni frases semilla.</p>
+<p><b>3. Cuentas sociales.</b> Las cuentas usadas en tareas deben tener al menos 1 mes de antigüedad, foto de perfil y 3 publicaciones o más. Se revisan manualmente. Puedes hacer hasta {{ daily }} tareas por día en cada red social; cada cuenta social solo puede realizar una vez la misma acción sobre el mismo objetivo.</p>
+<p><b>4. Misiones y evidencias.</b> La recompensa se acredita únicamente cuando la evidencia es aprobada. Evidencias falsas, repetidas o acciones revertidas (dejar de seguir, quitar el like, salir de un grupo) serán rechazadas.</p>
+<p><b>5. Reparto del pago del anunciante.</b>
+{% if dist %}{% for i in dist %}{{ i['label'] }} {{ i['bp']|pct }}{{ ' · ' if not loop.last }}{% endfor %}.{% else %}Distribución en configuración.{% endif %}
+Si el trabajador no tiene referente, la parte de invitación va a la empresa. Cada campaña conserva el reparto vigente al crearse.</p>
+<p><b>6. Saldos, depósitos y retiros.</b> El saldo de ganancias y el saldo publicitario son independientes. Los depósitos no tienen comisión de Pirata Coin (0%); si una red cobra algo, es ajeno a la plataforma. Los retiros tienen una comisión del {{ fee|round(2)|string|replace('.0','') }}% calculada sobre el importe solicitado, mostrada antes de confirmar; el retiro mínimo es {{ minw|usd }}. Los pagos se realizan manualmente en un plazo de hasta 24 horas. Si un retiro se rechaza o cancela, se devuelve el importe completo y no se cobra comisión.</p>
+<p><b>7. Conducta y sanciones.</b> Están prohibidos el fraude, las cuentas múltiples, la automatización no autorizada y el uso de la plataforma para hostigar a terceros. No se ofrecen comentarios negativos ni reportes de cuentas. Quien intente hacer trampa puede ser baneado de forma indefinida y perder su saldo; si se pagó una tarea (por ejemplo, unirse a un grupo) y luego se revierte, el saldo puede retirarse.</p>
+<p><b>8. Riesgos de las redes.</b> Cada red social tiene sus propias normas; tú asumes el riesgo de las acciones que realices con tus cuentas. Antes de operar con dinero real se requiere revisión legal y fiscal en tu país.</p>
+{% else %}
+<h1 class="orb" style="font-size:1.6rem">Política de privacidad</h1>
+<p><b>Datos que tratamos.</b> Nombre, usuario, correo electrónico, capturas que envías como evidencia o para verificar tus cuentas sociales, direcciones de wallet para retiros, IP de conexión (para prevenir fraude) y el historial de movimientos.</p>
+<p><b>Para qué.</b> Operar tu cuenta, revisar evidencias, acreditar recompensas, prevenir fraude y mostrarte tu actividad. No vendemos tus datos personales.</p>
+<p><b>Capturas.</b> Se usan solo para verificar acciones y cuentas, y solo las ven tú y los administradores.</p>
+<p><b>Seguridad.</b> Contraseñas con hash, sesiones protegidas, CSRF, CAPTCHA en registro, acceso y retiros. Minimizamos los datos que guardamos.</p>
+<p><b>Conservación.</b> Mientras tu cuenta esté activa. Para solicitar la eliminación de tus datos, escribe a Soporte.</p>
+{% endif %}
+</div></div>
+{% endblock %}

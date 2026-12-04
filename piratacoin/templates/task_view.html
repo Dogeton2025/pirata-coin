@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Misión{% endblock %}
+{% block body %}<div class="wrap">
+{% include "_appbar.html" %}
+<a class="btn btn-ghost btn-sm mb" href="{{ url_for('u.tasks') }}">← Volver a misiones</a>
+<div class="grid g2" style="align-items:start">
+  <div class="panel">
+    <div class="m-top flexrow">{{ m.netic(t['platform'], 46) }}<h3 style="font-size:1.3rem;margin:0">{{ label }} · {{ t['platform']|plat }}</h3><span class="spacer"></span>{{ m.status(t['status']) }}</div>
+    <div class="calc-out" style="grid-template-columns:repeat(3,1fr)">
+      <div class="calc-cell"><small>Precio de la acción</small><b>{{ t['price']|usd }}</b></div>
+      <div class="calc-cell"><small>Tu recompensa</small><b style="color:var(--gold)">{{ worker_reward(t)|usd }}</b></div>
+      <div class="calc-cell"><small>Hechas</small><b>{{ t['approved_count'] }} de {{ t['quantity'] }}</b></div></div>
+    <h4 class="raj" style="letter-spacing:.06em;margin:18px 0 6px">INSTRUCCIONES</h4>
+    <ol style="color:#c9d4f2;margin:0;padding-left:1.2rem">
+      {% if t['platform'] == 'website' %}<li>Abre la página, permanece 40 segundos completos y haz una captura donde se vea la página.</li>
+      {% else %}<li>Abre el enlace en {{ t['platform']|plat }} y realiza la acción «{{ label }}» con tu cuenta{% if handle %} @{{ handle }}{% endif %}.</li>{% endif %}
+      <li>No deshagas la acción después de enviar: las acciones revertidas se rechazan y pueden costarte el saldo.</li>
+      <li>Sube una captura de pantalla clara donde se vea tu cuenta y la acción hecha.</li>
+      {% if t['instructions'] %}<li>Indicación del anunciante: {{ t['instructions'] }}</li>{% endif %}</ol>
+    <h4 class="raj" style="letter-spacing:.06em;margin:18px 0 6px">ENLACE DE LA MISIÓN</h4>
+    {% if sub or not problem %}<p style="margin:0;word-break:break-all"><a href="{{ t['url'] }}" target="_blank" rel="noopener noreferrer">{{ t['url'] }}</a></p>
+    {% else %}<p class="hint">El enlace se muestra cuando puedas hacer la misión.</p>{% endif %}
+    <p class="hint">Hoy llevas {{ used }} de {{ limit }} tareas permitidas en {{ t['platform']|plat }}.</p>
+  </div>
+  <div class="panel violet">
+    {% if own %}<h3 style="margin-top:0">Es tu campaña</h3><p class="hint">No puedes hacer tus propias campañas.</p>
+    {% elif not sub %}
+      <h3 style="margin-top:0">Empezar misión</h3>
+      {% if problem %}<div class="flash error">{{ problem }}</div><a class="btn btn-cyan btn-sm" href="{{ url_for('u.profile') }}">Ir a mi perfil</a>
+      {% else %}<p class="hint">Al empezar tienes {{ claim_min }} minutos para completarla y subir tu captura. Se reserva una plaza para ti.</p>
+        <form method="post" action="{{ url_for('u.task_start', tid=t['id']) }}">{{ m.csrf() }}<button class="btn btn-gold btn-block" type="submit">Empezar misión</button></form>{% endif %}
+    {% elif sub['status'] == 'started' %}
+      <h3 style="margin-top:0">Enviar evidencia</h3>
+      <p class="hint">Te quedan unos {{ (left/60)|round(0,'ceil')|int }} minuto(s). {% if wait %}Podrás enviar en {{ wait }} segundo(s): primero haz la tarea de verdad.{% endif %}</p>
+      <form method="post" action="{{ url_for('u.task_submit', tid=t['id']) }}" enctype="multipart/form-data">{{ m.csrf() }}
+        <div class="field"><label class="f" for="shot">Captura de pantalla (PNG, JPG o WEBP · máx. 5 MB)</label>
+          <input class="inp" id="shot" name="screenshot" type="file" accept="image/png,image/jpeg,image/webp" required />
+          <img id="shot-preview" class="shot" alt="" hidden /></div>
+        <button class="btn btn-gold btn-block" type="submit">Enviar evidencia</button></form>
+    {% elif sub['status'] == 'pending' %}
+      <h3 style="margin-top:0">Evidencia en revisión</h3><p>{{ m.status('pending') }}</p>
+      <p class="hint">Un revisor debe aprobarla para que {{ worker_reward(t)|usd }} pase a tu saldo disponible.</p>
+    {% elif sub['status'] == 'approved' %}
+      <h3 style="margin-top:0">¡Misión completada!</h3><p>{{ m.status('approved') }}</p>
+      <p>Recibiste <b style="color:var(--gold)">{{ sub['reward']|usd }}</b> en tu cartera de ganancias.</p>
+      <a class="btn btn-cyan btn-sm" href="{{ url_for('u.tasks') }}">Seguir explorando misiones</a>
+    {% else %}
+      <h3 style="margin-top:0">Evidencia rechazada</h3><p>{{ m.status('rejected') }}</p>
+      <p style="color:#c9d4f2">Motivo: {{ sub['reject_reason'] }}</p>
+    {% endif %}
+  </div>
+</div></div>{% endblock %}

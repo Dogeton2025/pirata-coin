@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Misiones{% endblock %}
+{% block body %}<div class="wrap">
+{% include "_appbar.html" %}
+<div class="sec-head" style="text-align:left;margin:0 0 18px"><div class="kicker">Centro de misiones</div>
+  <h2 style="font-size:1.8rem">MISIONES <span class="gv">DISPONIBLES</span></h2>
+  <p>Completa la acción, envía tu captura y, al aprobarse, recibes tu parte del pago en tu cartera. Tienes {{ claim_min }} minutos para terminar cada misión que empieces.</p></div>
+{% if active %}<div class="panel gold mb"><h3 style="margin-top:0">Misiones en curso</h3>
+  {% for s in active %}<div class="flexrow" style="justify-content:space-between"><span>{{ m.netic(s['platform']) }} <b>{{ (s['platform'] ~ ':' ~ s['action'])|act }}</b> · {{ s['platform']|plat }}</span>
+    <a class="btn btn-gold btn-sm" href="{{ url_for('u.task_view', tid=s['task_id']) }}">Continuar</a></div>{% endfor %}</div>{% endif %}
+<div class="chips">
+  <a href="{{ url_for('u.tasks') }}" class="{{ 'active' if not platform }}">Todas</a>
+  {% for p, rows in cat.items() if rows %}<a href="{{ url_for('u.tasks', platform=p) }}" class="{{ 'active' if platform == p }}">{{ p|plat }}</a>{% endfor %}
+</div>
+<div class="grid g3">
+{% for t in rows %}
+  <article class="panel mission hoverlift">
+    <div class="m-top">{{ m.netic(t['platform']) }}<h3>{{ t['label'] }} · {{ t['platform']|plat }}</h3>
+      <span class="reward"><b>{{ split_of(t)|usd }}</b><small>TU RECOMPENSA</small></span></div>
+    <p>Precio de la acción: {{ t['price']|usd }}{% if t['instructions'] %} · {{ t['instructions'] }}{% endif %}</p>
+    <div class="slots"><span>{{ t['available'] }} plazas libres</span><span class="progress"><i style="width:{{ (t['approved_count']*100/t['quantity'])|int }}%"></i></span><span>{{ t['approved_count'] }}/{{ t['quantity'] }}</span></div>
+    <div class="flexrow"><span class="status disponible">disponible</span>
+      {% if t['platform'] in ['tiktok','youtube','telegram','instagram','facebook','x'] and accts.get(t['platform']) != 'verified' %}<span class="hint">Requiere cuenta verificada</span>{% endif %}
+      <span class="spacer"></span><a class="btn btn-cyan btn-sm" href="{{ url_for('u.task_view', tid=t['id']) }}">Ver misión</a></div>
+  </article>
+{% else %}<div class="empty" style="grid-column:1/-1"><b>No hay misiones disponibles ahora</b>Vuelve más tarde: cuando los anunciantes lancen campañas aparecerán aquí. Las misiones que ya completaste no se vuelven a mostrar.</div>{% endfor %}
+</div></div>{% endblock %}
