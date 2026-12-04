@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>CIBER-PIRATA: MAR DE COMISIONES — Guía completa | Pirata Coin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;800;900&family=Rajdhani:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#070817; --bg2:#0B1026; --panel:#111A35; --panel2:#182447;
+        --cyan:#00E5FF; --violet:#895CFF; --magenta:#FF3CAC; --gold:#F5B82E;
+        --ice:#F4F7FF; --grey:#93A2C8; --green:#B7FF3C; --coral:#FF5C7A;
+        --line:rgba(0,229,255,.28); --line-violet:rgba(137,92,255,.45);
+        --radius:18px;
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; background:var(--bg); color:var(--ice);
+        font-family:"Manrope",system-ui,sans-serif; font-size:16px; line-height:1.55;
+        overflow-x:hidden;
+      }
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){ min-height:2.25rem; }
+      img{ max-width:100%; }
+      a{ color:var(--cyan); }
+      h1,h2,h3,.orb{ font-family:"Orbitron",sans-serif; letter-spacing:.02em; }
+      .raj{ font-family:"Rajdhani",sans-serif; }
+
+      /* ---------- ambient background ---------- */
+      .ambient{ position:fixed; inset:0; z-index:-3; overflow:hidden; }
+      .ambient img{ width:100%; height:100%; object-fit:cover; object-position:center; display:block; filter:blur(6px) brightness(.5); transform:scale(1.06); }
+      .ambient-shade{ position:fixed; inset:0; z-index:-2; background:
+        radial-gradient(900px 500px at 85% -5%, rgba(137,92,255,.28), transparent 60%),
+        radial-gradient(800px 480px at 8% 12%, rgba(0,229,255,.16), transparent 60%),
+        linear-gradient(180deg, rgba(7,8,23,.72), rgba(7,8,23,.9) 55%, rgba(7,8,23,.97)); }
+      #particles{ position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.7; }
+
+      .wrap{ max-width:1180px; margin:0 auto; padding:0 18px; }
+
+      /* ---------- demo badge ---------- */
+      .demo-badge{
+        position:fixed; right:14px; bottom:14px; z-index:60;
+        font-family:"Orbitron",sans-serif; font-size:.72rem; font-weight:800; letter-spacing:.14em;
+        color:#0B1026; background:linear-gradient(90deg,var(--gold),#ffd76a);
+        padding:.5rem .8rem; border-radius:999px; box-shadow:0 0 18px rgba(245,184,46,.55);
+      }
+
+      /* ---------- header ---------- */
+      header.site{
+        position:sticky; top:0; z-index:50; backdrop-filter:blur(14px);
+        background:rgba(7,8,23,.78); border-bottom:1px solid var(--line);
+      }
+      .site-in{ display:flex; align-items:center; gap:14px; padding:.55rem 0; flex-wrap:wrap; }
+      .brand{ display:flex; align-items:center; gap:10px; text-decoration:none; color:var(--ice); }
+      .brand img{ width:44px; height:44px; filter:drop-shadow(0 0 10px rgba(245,184,46,.6)); }
+      .brand .bname{ font-family:"Orbitron",sans-serif; font-weight:900; font-size:1.15rem; line-height:1;
+        color:var(--ice); text-shadow:0 0 12px rgba(0,229,255,.75), 0 0 26px rgba(137,92,255,.5); }
+      .brand .bname em{ font-style:normal; color:var(--gold); text-shadow:0 0 12px rgba(245,184,46,.8); }
+      .brand small{ display:block; font-family:"Rajdhani",sans-serif; font-weight:600; letter-spacing:.32em; font-size:.58rem; color:var(--grey); margin-top:3px; }
+      nav.pub{ display:flex; gap:4px; flex-wrap:wrap; margin-left:auto; align-items:center; }
+      nav.pub a, nav.pub button.linklike{
+        color:var(--ice); text-decoration:none; font-family:"Rajdhani",sans-serif; font-weight:600;
+        letter-spacing:.06em; font-size:1rem; padding:.45rem .7rem; border-radius:10px; background:none; border:0; cursor:pointer;
+      }
+      nav.pub a:hover, nav.pub button.linklike:hover{ color:var(--cyan); text-shadow:0 0 10px rgba(0,229,255,.8); }
+      .hamb{ display:none; margin-left:auto; background:var(--panel); border:1px solid var(--line); color:var(--ice);
+        border-radius:10px; width:44px; height:44px; font-size:1.25rem; cursor:pointer; }
+      @media (max-width:860px){
+        .hamb{ display:block; }
+        nav.pub{ display:none; width:100%; flex-direction:column; align-items:stretch; margin:6px 0 2px; }
+        nav.pub.open{ display:flex; }
+        nav.pub a, nav.pub button.linklike{ text-align:left; padding:.7rem .8rem; }
+        nav.pub .btn{ width:100%; }
+      }
+
+      /* ---------- buttons ---------- */
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+        font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.07em; font-size:1.05rem;
+        padding:.6rem 1.35rem; border-radius:12px; border:1px solid transparent; cursor:pointer;
+        text-decoration:none; transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;
+        min-height:2.75rem;
+      }
+      .btn:active{ transform:translateY(1px) scale(.99); }
+      .btn-gold{ background:linear-gradient(180deg,#ffd76a,var(--gold) 55%,#d99a16); color:#241a02;
+        box-shadow:0 0 22px rgba(245,184,46,.45), inset 0 1px 0 rgba(255,255,255,.55); }
+      .btn-gold:hover{ filter:brightness(1.07); box-shadow:0 0 30px rgba(245,184,46,.65); }
+      .btn-cyan{ background:rgba(0,229,255,.08); color:var(--cyan); border-color:var(--cyan);
+        box-shadow:0 0 16px rgba(0,229,255,.35), inset 0 0 12px rgba(0,229,255,.12); }
+      .btn-cyan:hover{ background:rgba(0,229,255,.16); box-shadow:0 0 24px rgba(0,229,255,.55); }
+      .btn-violet{ background:rgba(137,92,255,.12); color:#cdb9ff; border-color:var(--violet);
+        box-shadow:0 0 16px rgba(137,92,255,.35); }
+      .btn-violet:hover{ background:rgba(137,92,255,.22); }
+      .btn-ghost{ background:transparent; color:var(--grey); border-color:rgba(147,162,200,.4); }
+      .btn-ghost:hover{ color:var(--ice); border-color:var(--grey); }
+      .btn[disabled]{ opacity:.45; cursor:not-allowed; box-shadow:none; }
+      .btn-sm{ padding:.35rem .9rem; font-size:.95rem; min-height:2.4rem; border-radius:10px; }
+      .btn-block{ width:100%; }
+
+      /* ---------- hero ---------- */
+      .hero{ position:relative; padding:56px 0 30px; }
+      .hero-grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:34px; align-items:center; }
+      @media (max-width:900px){ .hero-grid{ grid-template-columns:1fr; } .hero{ padding-top:34px; } }
+      .kicker{ font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.3em; font-size:.8rem;
+        color:var(--cyan); text-shadow:0 0 12px rgba(0,229,255,.9); text-transform:uppercase; }
+      .hero h1{ font-size:clamp(2.6rem,7vw,4.6rem); font-weight:900; margin:.35rem 0 .2rem; line-height:1.02;
+        color:var(--ice); text-shadow:0 0 18px rgba(0,229,255,.55), 0 0 46px rgba(137,92,255,.45); }
+      .hero h1 .goldword{ color:var(--gold); text-shadow:0 0 18px rgba(245,184,46,.85), 0 0 44px rgba(245,184,46,.4); }
+      .slogan{ font-family:"Orbitron",sans-serif; font-weight:700; font-size:clamp(1rem,2.6vw,1.35rem); letter-spacing:.12em;
+        color:#ffd76a; text-shadow:0 0 14px rgba(245,184,46,.8); margin:.4rem 0 1rem; }
+      .hero p.lead{ color:#c9d4f2; font-size:1.08rem; max-width:34rem; }
+      .hero-ctas{ display:flex; gap:12px; flex-wrap:wrap; margin-top:1.3rem; }
+      .hero-facts{ display:flex; gap:10px; flex-wrap:wrap; margin-top:1.6rem; }
+      .factchip{ border:1px solid var(--line); background:rgba(17,26,53,.72); border-radius:12px; padding:.5rem .85rem;
+        font-family:"Rajdhani",sans-serif; font-weight:600; font-size:.98rem; color:#c9d4f2; }
+      .factchip b{ color:var(--gold); font-family:"Orbitron",sans-serif; font-size:.95rem; margin-right:.3rem; text-shadow:0 0 10px rgba(245,184,46,.7); }
+
+      .coin-stage{ position:relative; display:flex; align-items:center; justify-content:center; min-height:340px; overflow:hidden; border-radius:24px; }
+      .coin-stage .cover{ position:absolute; inset:0; border-radius:24px; overflow:hidden; border:1px solid var(--line-violet);
+        box-shadow:0 0 44px rgba(137,92,255,.35); }
+      .coin-stage .cover img{ width:100%; height:100%; object-fit:cover; opacity:.85; }
+      .coin-stage .cover::after{ content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 46%, transparent 30%, rgba(7,8,23,.55) 78%); }
+      .coin3d{ position:relative; width:min(300px,68vw); aspect-ratio:1; animation:floaty 5.5s ease-in-out infinite; z-index:2; }
+      .coin3d img{ width:100%; height:100%; display:block; filter:drop-shadow(0 18px 34px rgba(0,0,0,.6)) drop-shadow(0 0 26px rgba(245,184,46,.45));
+        animation:coinspin 9s ease-in-out infinite; }
+      .ring{ position:absolute; border-radius:50%; border:2px solid transparent; z-index:1; }
+      .ring.r1{ width:118%; height:118%; left:-9%; top:-9%; border-top-color:var(--cyan); border-bottom-color:var(--violet); opacity:.85; animation:ringspin 14s linear infinite; filter:drop-shadow(0 0 8px rgba(0,229,255,.7)); }
+      .ring.r2{ width:132%; height:132%; left:-16%; top:-16%; border-left-color:var(--magenta); border-right-color:var(--gold); opacity:.55; animation:ringspin 22s linear infinite reverse; }
+      @keyframes floaty{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-14px);} }
+      @keyframes coinspin{ 0%,100%{ transform:rotateY(-16deg);} 50%{ transform:rotateY(16deg);} }
+      @keyframes ringspin{ to{ transform:rotate(360deg);} }
+
+      /* ---------- sections ---------- */
+      section.block{ padding:52px 0 8px; }
+      .sec-head{ text-align:center; max-width:720px; margin:0 auto 30px; }
+      .sec-head h2{ font-size:clamp(1.6rem,4.4vw,2.4rem); font-weight:800; margin:.3rem 0 .5rem;
+        text-shadow:0 0 16px rgba(0,229,255,.5), 0 0 34px rgba(137,92,255,.35); }
+      .sec-head h2 .gv{ color:var(--violet); text-shadow:0 0 16px rgba(137,92,255,.9); }
+      .sec-head h2 .gg{ color:var(--gold); text-shadow:0 0 16px rgba(245,184,46,.85); }
+      .sec-head h2 .gm{ color:var(--magenta); text-shadow:0 0 16px rgba(255,60,172,.8); }
+      .sec-head p{ color:var(--grey); margin:0; }
+
+      .panel{
+        background:linear-gradient(160deg, rgba(24,36,71,.92), rgba(17,26,53,.94));
+        border:1px solid var(--line); border-radius:var(--radius);
+        box-shadow:0 0 0 1px rgba(0,0,0,.25), 0 14px 34px rgba(0,0,0,.45), 0 0 26px rgba(0,229,255,.07);
+        padding:22px;
+      }
+      .panel.violet{ border-color:var(--line-violet); box-shadow:0 14px 34px rgba(0,0,0,.45), 0 0 26px rgba(137,92,255,.14); }
+      .panel.gold{ border-color:rgba(245,184,46,.5); box-shadow:0 14px 34px rgba(0,0,0,.45), 0 0 26px rgba(245,184,46,.14); }
+
+      .grid{ display:grid; gap:18px; }
+      .g2{ grid-template-columns:repeat(2,1fr); } .g3{ grid-template-columns:repeat(3,1fr); } .g4{ grid-template-columns:repeat(4,1fr); }
+      @media (max-width:980px){ .g4{ grid-template-columns:repeat(2,1fr);} .g3{ grid-template-columns:1fr 1fr;} }
+      @media (max-width:620px){ .g4,.g3,.g2{ grid-template-columns:1fr;} }
+
+      .step-num{ font-family:"Orbitron",sans-serif; font-weight:900; font-size:1.7rem; color:var(--cyan);
+        text-shadow:0 0 14px rgba(0,229,255,.85); }
+      .card h3{ margin:.4rem 0 .35rem; font-size:1.12rem; }
+      .card p{ color:var(--grey); margin:0; font-size:.97rem; }
+      .card .ic{ width:46px; height:46px; display:grid; place-items:center; border-radius:12px;
+        background:rgba(0,229,255,.08); border:1px solid var(--line); color:var(--cyan); }
+      .card .ic svg{ width:24px; height:24px; fill:currentColor; }
+      .card.goldc .ic{ background:rgba(245,184,46,.1); border-color:rgba(245,184,46,.5); color:var(--gold); }
+      .card.violetc .ic{ background:rgba(137,92,255,.12); border-color:var(--line-violet); color:#cdb9ff; }
+      .card.magentac .ic{ background:rgba(255,60,172,.1); border-color:rgba(255,60,172,.45); color:#ffb1da; }
+      .hoverlift{ transition:transform .18s ease, box-shadow .18s ease; }
+      .hoverlift:hover{ transform:translateY(-4px); box-shadow:0 18px 40px rgba(0,0,0,.5), 0 0 30px rgba(0,229,255,.16); }
+
+      /* catalog */
+      .net-head{ display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+      .net-ic{ width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:rgba(7,8,23,.6); border:1px solid var(--line); }
+      .net-ic svg{ width:24px; height:24px; }
+      .net-head h3{ margin:0; font-size:1.15rem; }
+      .price-row{ display:flex; justify-content:space-between; gap:10px; padding:.42rem 0; border-bottom:1px dashed rgba(147,162,200,.22); font-size:.97rem; }
+      .price-row:last-child{ border-bottom:0; }
+      .price-row .pr{ font-family:"Orbitron",sans-serif; font-weight:700; color:var(--gold); white-space:nowrap; text-shadow:0 0 8px rgba(245,184,46,.55); }
+
+      /* donut */
+      .donut-flex{ display:grid; grid-template-columns:minmax(260px,380px) 1fr; gap:26px; align-items:center; }
+      @media (max-width:820px){ .donut-flex{ grid-template-columns:1fr; } }
+      .donut-box{ position:relative; max-width:360px; margin:0 auto; width:100%; }
+      .donut-box svg{ width:100%; height:auto; display:block; }
+      .donut-center{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; pointer-events:none; padding:0 22%; }
+      .donut-center .big{ font-family:"Orbitron",sans-serif; font-weight:900; font-size:1.9rem; color:var(--gold); text-shadow:0 0 14px rgba(245,184,46,.8); }
+      .donut-center .lbl{ font-family:"Rajdhani",sans-serif; font-weight:600; color:var(--grey); font-size:.95rem; line-height:1.3; }
+      .seg{ cursor:pointer; transition:opacity .15s ease, filter .15s ease; }
+      .seg:hover, .seg.active{ filter:brightness(1.35) drop-shadow(0 0 10px rgba(255,255,255,.25)); }
+      .legend{ display:grid; gap:10px; }
+      .legend button{ display:flex; gap:12px; align-items:flex-start; text-align:left; background:rgba(11,16,38,.55);
+        border:1px solid rgba(147,162,200,.22); border-radius:12px; padding:.7rem .9rem; cursor:pointer; color:var(--ice); width:100%; }
+      .legend button:hover, .legend button.active{ border-color:var(--cyan); }
+      .dot{ width:16px; height:16px; border-radius:5px; flex:none; margin-top:3px; }
+      .legend b{ font-family:"Rajdhani",sans-serif; font-size:1.05rem; letter-spacing:.03em; }
+      .legend .pct{ font-family:"Orbitron",sans-serif; color:var(--gold); margin-left:auto; font-weight:800; }
+      .legend p{ margin:.1rem 0 0; color:var(--grey); font-size:.9rem; }
+      .calc-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:end; margin-top:16px; }
+      .calc-out{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+      @media (max-width:700px){ .calc-out{ grid-template-columns:repeat(2,1fr);} }
+      .calc-cell{ background:rgba(7,8,23,.55); border:1px solid rgba(147,162,200,.22); border-radius:10px; padding:.55rem .7rem; }
+      .calc-cell small{ display:block; color:var(--grey); font-family:"Rajdhani",sans-serif; font-weight:600; letter-spacing:.04em; }
+      .calc-cell b{ font-family:"Orbitron",sans-serif; color:var(--ice); }
+
+      /* forms */
+      label.f{ display:block; font-family:"Rajdhani",sans-serif; font-weight:600; letter-spacing:.04em; color:#c9d4f2; margin:0 0 .3rem; font-size:1rem; }
+      .inp, select.inp, textarea.inp{
+        width:100%; background:rgba(7,8,23,.65); color:var(--ice); border:1px solid rgba(147,162,200,.35);
+        border-radius:11px; padding:.62rem .85rem; font:inherit; font-size:1rem; outline:none;
+      }
+      .inp:focus{ border-color:var(--cyan); box-shadow:0 0 0 3px rgba(0,229,255,.18), 0 0 16px rgba(0,229,255,.25); }
+      .field{ margin-bottom:14px; }
+      .err{ color:var(--coral); font-size:.9rem; margin-top:.3rem; display:none; }
+      .err.show{ display:block; }
+      .ok-note{ color:var(--green); font-size:.92rem; }
+      .hint{ color:var(--grey); font-size:.88rem; }
+      .pw-wrap{ position:relative; }
+      .pw-wrap .inp{ padding-right:52px; }
+      .pw-toggle{ position:absolute; right:6px; top:50%; transform:translateY(-50%); background:none; border:0; color:var(--grey);
+        cursor:pointer; padding:.45rem .55rem; border-radius:8px; font-family:"Rajdhani",sans-serif; font-weight:700; min-height:2.25rem; }
+      .pw-toggle:hover{ color:var(--cyan); }
+      .checkline{ display:flex; gap:.6rem; align-items:flex-start; padding:.35rem 0; cursor:pointer; }
+      .checkline input{ width:20px; height:20px; margin-top:2px; accent-color:var(--gold); flex:none; }
+
+      /* auth */
+      .auth-grid{ display:grid; grid-template-columns:1fr 1fr; gap:0; border-radius:22px; overflow:hidden; border:1px solid var(--line-violet);
+        box-shadow:0 24px 60px rgba(0,0,0,.55), 0 0 40px rgba(137,92,255,.2); }
+      @media (max-width:860px){ .auth-grid{ grid-template-columns:1fr; } .auth-art{ min-height:210px; } }
+      .auth-art{ position:relative; min-height:100%; }
+      .auth-art img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+      .auth-art::after{ content:""; position:absolute; inset:0; background:linear-gradient(200deg, rgba(7,8,23,.05), rgba(7,8,23,.72)); }
+      .auth-art .cap{ position:absolute; left:20px; bottom:18px; z-index:2; right:20px; }
+      .auth-art .cap b{ font-family:"Orbitron",sans-serif; font-size:1.25rem; text-shadow:0 0 14px rgba(0,229,255,.8); display:block; }
+      .auth-art .cap span{ color:#dbe4ff; font-family:"Rajdhani",sans-serif; font-weight:600; letter-spacing:.05em; }
+      .auth-form{ background:linear-gradient(165deg, var(--panel2), var(--panel)); padding:28px 26px; }
+      .tabs{ display:flex; gap:8px; margin-bottom:20px; }
+      .tabs button{ flex:1; font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.06em; font-size:1.05rem;
+        background:rgba(7,8,23,.5); color:var(--grey); border:1px solid rgba(147,162,200,.3); border-radius:11px; padding:.6rem; cursor:pointer; }
+      .tabs button.active{ color:#241a02; background:linear-gradient(180deg,#ffd76a,var(--gold)); border-color:var(--gold); box-shadow:0 0 18px rgba(245,184,46,.4); }
+
+      /* crew */
+      .crew-card{ text-align:center; position:relative; overflow:hidden; }
+      .crew-card h3{ margin:.8rem 0 .1rem; font-size:1.2rem; }
+      .crew-role{ font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.14em; text-transform:uppercase; font-size:.85rem; }
+      .temp-tag{ display:inline-block; margin-top:.45rem; font-family:"Rajdhani",sans-serif; font-weight:700; font-size:.78rem; letter-spacing:.1em;
+        color:#ffd76a; border:1px dashed rgba(245,184,46,.7); border-radius:999px; padding:.14rem .6rem; background:rgba(245,184,46,.08); }
+      /* Marcos por rango: la foto va detrás, ajustada a la ventana transparente de cada marco (896x1200) */
+      .rank-frame{ position:relative; z-index:0; margin:0 auto 20px; aspect-ratio:896/1200; width:min(290px,100%); }
+      .rank-frame::before{ content:""; position:absolute; z-index:-1; inset:4% -7%; border-radius:50%;
+        background:radial-gradient(ellipse at center, var(--glow, rgba(245,184,46,.5)) 0%, transparent 68%); opacity:.5; filter:blur(16px); }
+      .rank-frame .photo{ position:absolute; object-fit:cover; border-radius:4px; display:block; }
+      .rank-frame .frame{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; filter:drop-shadow(0 10px 26px rgba(0,0,0,.55)); }
+      .rank-frame.rf-capitan{ width:min(320px,100%); --glow:rgba(245,184,46,.55); --plate:var(--gold); }
+      .rank-frame.rf-capitan .photo{ left:17.8%; top:16.5%; width:64.5%; height:60.2%; object-position:center 22%; }
+      .rank-frame.rf-contramaestre{ --glow:rgba(61,155,255,.55); --plate:#3D9BFF; }
+      .rank-frame.rf-contramaestre .photo{ left:16.7%; top:14.1%; width:65.9%; height:67%; object-position:center 25%; }
+      .rank-frame.rf-comodoro{ --glow:rgba(157,77,255,.55); --plate:#9D4DFF; }
+      .rank-frame.rf-comodoro .photo{ left:17.2%; top:14.3%; width:65.2%; height:65.7%; object-position:center 20%; }
+      .rank-frame.rf-almirante{ --glow:rgba(255,46,77,.5); --plate:#FF2E4D; }
+      .rank-frame.rf-almirante .photo{ left:16.4%; top:13.9%; width:66.7%; height:64.8%; object-position:center 30%; }
+      /* Placa con el nombre en la parte inferior del marco, sin tapar la foto ni el rango */
+      .name-plate{ position:absolute; left:50%; bottom:-13px; transform:translateX(-50%); z-index:3; margin:0;
+        font-family:"Orbitron",sans-serif; font-weight:800; font-size:clamp(.8rem,2.4vw,.96rem); letter-spacing:.05em;
+        color:#fff; white-space:nowrap; line-height:1.2;
+        background:linear-gradient(180deg, rgba(24,36,71,.98), rgba(7,8,23,.98));
+        border:1px solid var(--plate, var(--gold)); border-radius:999px; padding:.34rem 1rem;
+        box-shadow:0 0 18px var(--glow, rgba(245,184,46,.5)), 0 8px 16px rgba(0,0,0,.55);
+        text-shadow:0 0 9px rgba(255,255,255,.4); }
+      .rank-frame.rf-capitan .name-plate{ font-size:clamp(.92rem,2.6vw,1.05rem); padding:.42rem 1.2rem; }
+      .crew-card h3.name-plate{ margin:0; }
+      /* Resplandor detrás de cada tarjeta, en el color predominante de su marco */
+      .crew-card{ box-shadow:0 14px 34px rgba(0,0,0,.45), 0 0 46px -6px var(--glow, transparent); }
+      .crew-card:hover{ box-shadow:0 18px 40px rgba(0,0,0,.5), 0 0 64px -2px var(--glow, transparent); }
+      .captain-panel{ box-shadow:0 14px 34px rgba(0,0,0,.45), 0 0 60px -6px rgba(245,184,46,.55); }
+      .captain-name{ text-align:center; margin-top:4px; }
+      .captain-name span{ font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.12em; font-size:.9rem; color:var(--gold); text-transform:uppercase; text-shadow:0 0 8px rgba(245,184,46,.8); }
+
+      /* socials */
+      .soc-card{ text-align:center; }
+      .soc-card .net-ic{ margin:0 auto 10px; width:56px; height:56px; border-radius:16px; }
+      .soc-card .net-ic svg{ width:30px; height:30px; }
+      .pending{ color:var(--grey); font-size:.9rem; border:1px dashed rgba(147,162,200,.4); border-radius:10px; padding:.5rem .6rem; margin-top:.6rem; }
+
+      /* faq */
+      details.faq{ background:linear-gradient(160deg, rgba(24,36,71,.9), rgba(17,26,53,.94)); border:1px solid var(--line); border-radius:14px; margin-bottom:12px; overflow:hidden; }
+      details.faq summary{ cursor:pointer; padding:1rem 1.15rem; font-family:"Rajdhani",sans-serif; font-weight:700; font-size:1.12rem; letter-spacing:.02em; list-style:none; display:flex; justify-content:space-between; gap:12px; align-items:center; }
+      details.faq summary::-webkit-details-marker{ display:none; }
+      details.faq summary::after{ content:"+"; font-family:"Orbitron",sans-serif; color:var(--cyan); font-size:1.3rem; text-shadow:0 0 10px rgba(0,229,255,.8); }
+      details.faq[open ] summary::after{ content:"–"; }
+      details.faq .body{ padding:0 1.15rem 1.1rem; color:var(--grey); }
+
+      /* app shell */
+      .appbar{ display:flex; gap:8px; flex-wrap:wrap; margin:18px 0 20px; }
+      .appbar button{ font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.05em; font-size:1.02rem;
+        background:rgba(17,26,53,.85); color:var(--grey); border:1px solid rgba(147,162,200,.3); border-radius:11px;
+        padding:.55rem 1rem; cursor:pointer; display:inline-flex; gap:.45rem; align-items:center; }
+      .appbar button svg{ width:18px; height:18px; fill:currentColor; }
+      .appbar button.active{ color:var(--cyan); border-color:var(--cyan); box-shadow:0 0 14px rgba(0,229,255,.3); }
+      .userchip{ display:flex; align-items:center; gap:10px; }
+      .userchip .avatar{ width:40px; height:40px; border-radius:50%; border:2px solid var(--gold); object-fit:cover; }
+      /* foto de perfil del usuario (panel + cabecera) */
+      .avatar-lg{ width:96px; height:96px; border-radius:50%; border:2px solid var(--gold); object-fit:cover; box-shadow:0 0 18px rgba(245,184,46,.35); }
+      .photo-row{ display:flex; gap:18px; align-items:flex-start; flex-wrap:wrap; }
+      .photo-ctl{ flex:1 1 240px; }
+      .photo-ctl input[type="file"]{ width:100%; }
+      .userchip .uname{ font-family:"Rajdhani",sans-serif; font-weight:700; line-height:1.1; }
+      .userchip .ubal{ font-size:.8rem; color:var(--gold); font-family:"Orbitron",sans-serif; }
+
+      .stat-card .num{ font-family:"Orbitron",sans-serif; font-weight:800; font-size:1.65rem; margin:.2rem 0; }
+      .stat-card .lbl{ font-family:"Rajdhani",sans-serif; font-weight:600; letter-spacing:.08em; color:var(--grey); text-transform:uppercase; font-size:.85rem; }
+      .stat-card .sub{ font-size:.86rem; color:var(--grey); }
+      .num.gold{ color:var(--gold); text-shadow:0 0 12px rgba(245,184,46,.6); }
+      .num.cyan{ color:var(--cyan); text-shadow:0 0 12px rgba(0,229,255,.6); }
+      .num.green{ color:var(--green); text-shadow:0 0 12px rgba(183,255,60,.5); }
+      .num.violet{ color:#cdb9ff; text-shadow:0 0 12px rgba(137,92,255,.6); }
+
+      .progress{ height:12px; border-radius:999px; background:rgba(7,8,23,.7); border:1px solid rgba(147,162,200,.3); overflow:hidden; }
+      .progress > i{ display:block; height:100%; width:0; border-radius:999px;
+        background:linear-gradient(90deg,var(--cyan),var(--violet),var(--magenta)); box-shadow:0 0 12px rgba(0,229,255,.6); transition:width .8s ease; }
+
+      .chips{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+      .chips button{ font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.04em; font-size:.98rem;
+        background:rgba(17,26,53,.85); color:var(--grey); border:1px solid rgba(147,162,200,.3); border-radius:999px;
+        padding:.42rem .95rem; cursor:pointer; display:inline-flex; align-items:center; gap:.45rem; }
+      .chips button svg{ width:16px; height:16px; }
+      .chips button.active{ color:#0B1026; background:linear-gradient(90deg,var(--cyan),#7df3ff); border-color:var(--cyan); box-shadow:0 0 16px rgba(0,229,255,.45); }
+
+      .mission{ display:flex; flex-direction:column; gap:.55rem; }
+      .mission .m-top{ display:flex; align-items:center; gap:10px; }
+      .mission .m-top .net-ic{ width:40px; height:40px; border-radius:11px; }
+      .mission .m-top .net-ic svg{ width:21px; height:21px; }
+      .mission h3{ margin:0; font-size:1.05rem; line-height:1.25; }
+      .mission .reward{ margin-left:auto; text-align:right; }
+      .mission .reward b{ font-family:"Orbitron",sans-serif; color:var(--gold); font-size:1.1rem; text-shadow:0 0 10px rgba(245,184,46,.6); display:block; }
+      .mission .reward small{ color:var(--grey); font-family:"Rajdhani",sans-serif; font-weight:600; letter-spacing:.06em; }
+      .mission p{ margin:0; color:var(--grey); font-size:.92rem; }
+      .slots{ display:flex; align-items:center; gap:10px; font-size:.86rem; color:var(--grey); }
+      .slots .progress{ flex:1; height:9px; }
+      .status{ font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.08em; font-size:.8rem; text-transform:uppercase;
+        border-radius:999px; padding:.2rem .65rem; border:1px solid; display:inline-block; }
+      .status.disponible{ color:var(--cyan); border-color:var(--cyan); background:rgba(0,229,255,.08); }
+      .status.pendiente{ color:#ffd76a; border-color:var(--gold); background:rgba(245,184,46,.1); }
+      .status.aprobada{ color:var(--green); border-color:var(--green); background:rgba(183,255,60,.08); }
+      .status.rechazada{ color:var(--coral); border-color:var(--coral); background:rgba(255,92,122,.08); }
+      .status.enviada{ color:#cdb9ff; border-color:var(--violet); background:rgba(137,92,255,.12); }
+      .status.agotada{ color:var(--grey); border-color:var(--grey); }
+
+      table.tbl{ width:100%; border-collapse:collapse; font-size:.95rem; }
+      table.tbl th{ font-family:"Rajdhani",sans-serif; letter-spacing:.06em; text-align:left; color:var(--grey); padding:.55rem .6rem; border-bottom:1px solid var(--line); }
+      table.tbl td{ padding:.55rem .6rem; border-bottom:1px solid rgba(147,162,200,.14); vertical-align:top; }
+      .mov-pos{ color:var(--green); font-family:"Orbitron",sans-serif; font-size:.9rem; }
+      .mov-neg{ color:var(--coral); font-family:"Orbitron",sans-serif; font-size:.9rem; }
+      .mov-pen{ color:#ffd76a; font-family:"Orbitron",sans-serif; font-size:.9rem; }
+      @media (max-width:640px){
+        table.tbl thead{ display:none; }
+        table.tbl, table.tbl tbody, table.tbl tr, table.tbl td{ display:block; width:100%; }
+        table.tbl tr{ border:1px solid rgba(147,162,200,.2); border-radius:12px; margin-bottom:10px; padding:.4rem .3rem; background:rgba(7,8,23,.35); }
+        table.tbl td{ border-bottom:0; padding:.3rem .6rem; }
+        table.tbl td::before{ content:attr(data-l); display:block; font-family:"Rajdhani",sans-serif; font-weight:700; font-size:.75rem; letter-spacing:.08em; color:var(--grey); text-transform:uppercase; }
+      }
+
+      .ref-link{ display:flex; gap:8px; flex-wrap:wrap; }
+      .ref-link .inp{ flex:1 1 240px; font-family:"Rajdhani",sans-serif; font-weight:600; color:var(--cyan); }
+      .divider-img{ border-radius:20px; overflow:hidden; border:1px solid var(--line-violet); box-shadow:0 0 34px rgba(137,92,255,.25); }
+      .divider-img img{ width:100%; height:220px; object-fit:cover; display:block; }
+
+      dialog.modal{ background:linear-gradient(165deg,var(--panel2),var(--panel)); color:var(--ice); border:1px solid var(--line);
+        border-radius:18px; max-width:640px; width:calc(100% - 32px); padding:0; box-shadow:0 30px 80px rgba(0,0,0,.7); }
+      dialog.modal::backdrop{ background:rgba(3,4,12,.75); backdrop-filter:blur(4px); }
+      .modal-in{ padding:26px; max-height:76vh; overflow:auto; }
+      .modal-in h3{ margin-top:0; }
+      .modal-in p, .modal-in li{ color:#c9d4f2; font-size:.96rem; }
+
+      #toast-zone{ position:fixed; left:50%; transform:translateX(-50%); bottom:22px; z-index:80; display:flex; flex-direction:column; gap:8px; align-items:center; width:min(94vw,480px); }
+      .toast{ background:linear-gradient(160deg,var(--panel2),var(--panel)); border:1px solid var(--cyan); color:var(--ice);
+        border-radius:12px; padding:.7rem 1rem; box-shadow:0 12px 30px rgba(0,0,0,.55), 0 0 18px rgba(0,229,255,.3);
+        font-family:"Rajdhani",sans-serif; font-weight:600; font-size:1rem; text-align:center; width:100%; }
+      .toast.err{ border-color:var(--coral); box-shadow:0 12px 30px rgba(0,0,0,.55), 0 0 18px rgba(255,92,122,.3); }
+      .toast.gold{ border-color:var(--gold); box-shadow:0 12px 30px rgba(0,0,0,.55), 0 0 18px rgba(245,184,46,.35); }
+
+      #reward-overlay{ position:fixed; inset:0; z-index:90; display:none; place-items:center; background:rgba(3,4,12,.72); backdrop-filter:blur(3px); }
+      #reward-overlay.show{ display:grid; }
+      #reward-overlay .rw{ text-align:center; }
+      #reward-overlay img{ width:170px; height:170px; animation:rwpop .7s cubic-bezier(.2,1.6,.4,1) both; filter:drop-shadow(0 0 34px rgba(245,184,46,.75)); }
+      #reward-overlay .amt{ font-family:"Orbitron",sans-serif; font-weight:900; font-size:2.2rem; color:var(--gold); text-shadow:0 0 22px rgba(245,184,46,.9); margin-top:10px; }
+      #reward-overlay .txt{ font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.14em; color:var(--ice); text-transform:uppercase; }
+      @keyframes rwpop{ from{ transform:scale(.3) rotate(-30deg); opacity:0;} to{ transform:scale(1) rotate(0); opacity:1;} }
+
+      /* espacio publicitario (promoción pagada) */
+      .ad-zone{ margin-top:34px; }
+      .ad-panel{ position:relative; text-align:center; padding:30px 22px 24px; overflow:hidden; }
+      .ad-tag{ position:absolute; top:0; left:50%; transform:translateX(-50%);
+        font-family:"Orbitron",sans-serif; font-weight:800; font-size:.72rem; letter-spacing:.22em;
+        color:#241a02; background:linear-gradient(90deg,var(--gold),#ffd76a);
+        padding:.32rem 1.1rem; border-radius:0 0 12px 12px; box-shadow:0 0 16px rgba(245,184,46,.5); white-space:nowrap; }
+      .ad-slots{ display:flex; flex-direction:column; gap:16px; align-items:center; margin-top:6px; }
+      .ad-slot{ display:block; max-width:100%; line-height:0; border-radius:8px; overflow:hidden;
+        border:1px solid rgba(245,184,46,.45); box-shadow:0 0 18px rgba(245,184,46,.18); transition:box-shadow .15s ease; }
+      .ad-slot:hover{ box-shadow:0 0 26px rgba(245,184,46,.4); }
+      .ad-slot img{ display:block; width:468px; max-width:100%; height:auto; }
+      .ad-note{ color:var(--grey); font-size:.92rem; max-width:560px; margin:16px auto 0; }
+      .ad-note b{ color:#ffd76a; }
+      .ad-layout{ display:grid; grid-template-columns:1fr; gap:20px; align-items:center; margin-top:6px; }
+      @media (min-width:1080px){ .ad-layout{ grid-template-columns:240px minmax(0,1fr) 240px; } }
+      .ad-side{ display:block; width:240px; max-width:100%; margin:0 auto; line-height:0; border-radius:8px; overflow:hidden;
+        border:1px solid rgba(245,184,46,.45); box-shadow:0 0 18px rgba(245,184,46,.18); transition:box-shadow .15s ease; }
+      .ad-side:hover{ box-shadow:0 0 26px rgba(245,184,46,.4); }
+      .ad-side img{ display:block; width:240px; max-width:100%; height:auto; }
+      @media (max-width:1079px){ .ad-main{ order:1; } .ad-side-l{ order:2; } .ad-side-r{ order:3; } }
+
+      /* grupo de la comunidad */
+      .group-grid{ display:grid; grid-template-columns:1.25fr .75fr; gap:26px; align-items:center; }
+      @media (max-width:820px){ .group-grid{ grid-template-columns:1fr; } }
+      ul.ticks{ list-style:none; margin:14px 0 0; padding:0; display:grid; gap:9px; }
+      ul.ticks li{ color:#c9d4f2; padding-left:1.7rem; position:relative; }
+      ul.ticks li::before{ content:"✓"; position:absolute; left:0; top:0; color:var(--green); font-weight:800; text-shadow:0 0 8px rgba(183,255,60,.6); }
+      .group-join{ text-align:center; }
+      .group-join .big-ic{ width:92px; height:92px; margin:0 auto 14px; display:grid; place-items:center; border-radius:24px;
+        background:rgba(137,92,255,.12); border:1px solid var(--line-violet); color:#cdb9ff; box-shadow:0 0 26px rgba(137,92,255,.25); }
+      .group-join .big-ic svg{ width:50px; height:50px; fill:currentColor; }
+
+      /* botón flotante de soporte */
+      .support-fab{
+        position:fixed; left:14px; bottom:14px; z-index:60;
+        display:inline-flex; align-items:center; gap:.5rem;
+        font-family:"Rajdhani",sans-serif; font-weight:700; letter-spacing:.06em; font-size:1.02rem;
+        color:#06222b; background:linear-gradient(90deg,var(--cyan),#7df3ff); border:1px solid var(--cyan);
+        border-radius:999px; padding:.6rem 1.15rem; cursor:pointer; min-height:2.75rem;
+        box-shadow:0 0 20px rgba(0,229,255,.5), 0 10px 24px rgba(0,0,0,.45);
+      }
+      .support-fab svg{ width:22px; height:22px; fill:#06222b; flex:none; }
+      .support-fab:hover{ filter:brightness(1.08); box-shadow:0 0 28px rgba(0,229,255,.7), 0 10px 24px rgba(0,0,0,.45); }
+      .support-reply{ text-align:center; padding:8px 0 2px; }
+      .support-reply .ok-ic{ width:64px; height:64px; margin:0 auto 12px; display:grid; place-items:center; border-radius:50%;
+        background:rgba(183,255,60,.1); border:1px solid var(--green); color:var(--green); box-shadow:0 0 22px rgba(183,255,60,.3); }
+      .support-reply .ok-ic svg{ width:32px; height:32px; fill:currentColor; }
+      .support-reply h4{ font-family:"Orbitron",sans-serif; margin:0 0 .4rem; font-size:1.15rem; color:var(--green); text-shadow:0 0 12px rgba(183,255,60,.55); }
+      .support-reply p{ color:#c9d4f2; max-width:420px; margin:0 auto; }
+
+      .view{ display:none; }
+      .view.on{ display:block; animation:viewin .35s ease both; }
+      @media (prefers-reduced-motion: no-preference){
+        @keyframes viewin{ from{ opacity:0; transform:translateY(10px);} to{ opacity:1; transform:none;} }
+      }
+      .reveal{ opacity:1; }
+      @media (prefers-reduced-motion: no-preference){
+        .reveal{ opacity:0; transform:translateY(18px); transition:opacity .6s ease, transform .6s ease; }
+        .reveal.in{ opacity:1; transform:none; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .coin3d, .coin3d img, .ring{ animation:none !important; }
+        html{ scroll-behavior:auto; }
+      }
+      footer.site{ margin-top:64px; border-top:1px solid var(--line); background:rgba(7,8,23,.82); backdrop-filter:blur(10px); }
+      .foot-grid{ display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:24px; padding:34px 0 10px; }
+      @media (max-width:760px){ .foot-grid{ grid-template-columns:1fr; } }
+      footer.site a{ color:var(--grey); text-decoration:none; display:block; padding:.28rem 0; min-height:2rem; }
+      footer.site a:hover{ color:var(--cyan); }
+      footer.site h4{ font-family:"Rajdhani",sans-serif; letter-spacing:.12em; color:var(--ice); margin:.2rem 0 .6rem; text-transform:uppercase; font-size:.95rem; }
+      .legal-line{ border-top:1px solid rgba(147,162,200,.18); padding:14px 0 22px; color:var(--grey); font-size:.86rem; display:flex; gap:14px; flex-wrap:wrap; justify-content:space-between; }
+      .empty{ text-align:center; color:var(--grey); padding:26px 12px; border:1px dashed rgba(147,162,200,.35); border-radius:14px; }
+      .empty b{ color:var(--ice); font-family:"Rajdhani",sans-serif; font-size:1.1rem; display:block; margin-bottom:.2rem; }
+      .mt{ margin-top:18px; } .mb{ margin-bottom:18px; }
+      .flexrow{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+      .spacer{ flex:1; }
+    </style>
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"><img src="assets/portada-1.webp" alt="" /></div>
+    <div class="ambient-shade" aria-hidden="true"></div>
+    <canvas id="particles" aria-hidden="true"></canvas>
+    <div class="demo-badge" title="Versión de demostración navegable">MODO DEMO</div>
+
+    <header class="site">
+      <div class="wrap site-in">
+        <a class="brand" href="index.html">
+          <img src="assets/logo-coin.webp" alt="Moneda dorada oficial de Pirata Coin" />
+          <span><span class="bname">PIRATA <em>COIN</em></span><small>FUTURISTIC CYBER PIRATE</small></span>
+        </a>
+        <nav class="pub" id="main-nav" aria-label="Navegación principal" style="margin-left:auto">
+          <a href="index.html">← Volver a Pirata Coin</a>
+          <a href="https://dogeton2025.github.io/ciber-pirata-mar-de-comisiones/" target="_blank" rel="noopener">Jugar</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="view-guia" class="view on">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="wrap">
+          <div class="panel" style="padding:0;overflow:hidden">
+            <img src="assets/portada-ciber-pirata-d.jpg" alt="Mapa completo del Mar de las Comisiones visto desde arriba: los cuatro puertos en las esquinas, barcos piratas, islas salvajes y la lluvia de cofres dorados" style="display:block;width:100%;height:auto" />
+            <div style="padding:26px 24px 28px">
+              <div class="kicker">La guía completa del juego</div>
+              <h1 style="font-size:clamp(1.9rem,5vw,3rem);font-weight:900;margin:.4rem 0 .3rem;line-height:1.05">CIBER-PIRATA:<br /><span class="goldword">MAR DE COMISIONES</span></h1>
+              <p class="lead">Navega, caza cofres de oro real, escapa del Kraken y disputa el tesoro con los demás piratas. Todo lo que necesitas saber para zarpar está en esta página.</p>
+              <div class="hero-ctas">
+                <a class="btn btn-violet" href="https://dogeton2025.github.io/ciber-pirata-mar-de-comisiones/" target="_blank" rel="noopener">⚓ Jugar ahora — es gratis</a>
+                <a class="btn btn-ghost" href="index.html">← Volver a Pirata Coin</a>
+              </div>
+              <div class="hero-facts">
+                <span class="factchip"><b>4</b> puertos seguros</span>
+                <span class="factchip"><b>14</b> islas salvajes</span>
+                <span class="factchip"><b>8</b> barcos en el mar</span>
+                <span class="factchip"><b>$0.001</b> por cofre</span>
+                <span class="factchip"><b>0%</b> para entrar</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CÓMO SE JUEGA -->
+      <section class="block" id="como-se-juega">
+        <div class="wrap">
+          <div class="sec-head">
+            <div class="kicker">En 4 pasos</div>
+            <h2>¿CÓMO <span class="gv">SE JUEGA?</span></h2>
+            <p>Sin registro complicado: elige tu nombre y zarpa. El mar hace el resto.</p>
+          </div>
+          <div class="grid g4">
+            <div class="panel card hoverlift"><div class="step-num">01</div><h3>Zarpa</h3><p>Escribe tu nombre y pulsa ZARPAR. Apareces en un puerto seguro, con el casco al 100% y la bodega vacía.</p></div>
+            <div class="panel card hoverlift"><div class="step-num">02</div><h3>Caza cofres</h3><p>Los cofres caen del cielo y flotan por todo el mar. Acércate y ábrelos con <b>E</b>: cada cofre real vale <b>$0.001</b> en tu bodega.</p></div>
+            <div class="panel card hoverlift"><div class="step-num">03</div><h3>Sobrevive</h3><p>Barcos rivales, cañonazos y el Kraken quieren tu botín. Si te hunden, tu oro cae al mar y reapareces vacío en otro puerto.</p></div>
+            <div class="panel card hoverlift"><div class="step-num">04</div><h3>Atraca y cobra</h3><p>Entra por la boca de un puerto con tu botín para guardarlo en tu cartera. El retiro mínimo es de <b>$1</b>.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EL MAR Y LOS PUERTOS -->
+      <section class="block" id="mar">
+        <div class="wrap">
+          <div class="sec-head">
+            <div class="kicker">Un mar de 4000 × 4000</div>
+            <h2>EL MAR Y <span class="gv">LOS PUERTOS</span></h2>
+            <p>Cuatro puertos seguros en las esquinas del mapa y catorce islas salvajes entre ellos. Los puertos son tu refugio: dentro no te pueden hundir.</p>
+          </div>
+          <div class="panel" style="padding:0;overflow:hidden;margin-bottom:18px">
+            <img src="assets/portada-ciber-pirata-a.jpg" alt="Batalla naval desde arriba en CIBER-PIRATA: MAR DE COMISIONES — galeones piratas, cofres del tesoro brillando y tentáculos del Kraken en un mar de neón" style="display:block;width:100%;height:auto" loading="lazy" />
+          </div>
+          <div class="grid g4">
+            <div class="panel card hoverlift"><h3>⚓ Puerto Cifrado</h3><p>Esquina noroeste. Aguas tranquilas y luz cian: el puerto de salida de muchos piratas.</p></div>
+            <div class="panel card hoverlift"><h3>🌫️ Isla Nebulosa</h3><p>Esquina noreste. Envuelta en niebla violeta: hermosa por fuera, peligrosa por dentro.</p></div>
+            <div class="panel card hoverlift"><div class="step-num">✦</div><h3>🗼 Faro del Contrato</h3><p>Esquina suroeste. Su faro dorado marca el rumbo cuando la noche cierra el mar.</p></div>
+            <div class="panel card hoverlift"><h3>👻 Astillero Fantasma</h3><p>Esquina sureste. Barcos viejos y luces extrañas: el puerto que menos perdona.</p></div>
+          </div>
+          <p style="color:var(--grey);margin-top:16px">Entre puerto y puerto hay <b style="color:var(--ice)">14 islas salvajes</b> de roca: sirven de escondite tras los combates, pero también de muro — chocar contra ellas te frena y te deja vendido ante los cañones. Cada puerto tiene forma de herradura y una sola entrada: entra por la boca, nunca por la roca.</p>
+        </div>
+      </section>
+
+      <!-- LOS COFRES Y EL FONDO DEL MAR -->
+      <section class="block" id="fondo">
+        <div class="wrap">
+          <div class="sec-head">
+            <div class="kicker">De dónde sale el dinero</div>
+            <h2>LOS COFRES Y EL <span class="gg">FONDO DEL MAR</span></h2>
+            <p>Cada cofre que abres es dinero real. Y aquí va lo importante: ese dinero no sale de la nada.</p>
+          </div>
+          <div class="panel gold" style="padding:0;overflow:hidden;margin-bottom:18px">
+            <img src="assets/portada-ciber-pirata-c.jpg" alt="Cofre del tesoro abierto rebosante de monedas de oro y joyas sobre el mar de neón, con un galeón pirata navegando detrás" style="display:block;width:100%;height:auto" loading="lazy" />
+            <div style="padding:22px 24px">
+              <h3 style="margin:0 0 8px">💰 El dinero no es inventado ni se le quita a nadie</h3>
+              <p style="color:var(--ice);margin:0">El <b>Fondo del Mar</b> es el <b>5% de cada comisión real</b> que se paga en Pirata Coin. Ese 5% no va a ningún bolsillo: se aparta y cae en el juego como cofres de <b>$0.001</b> para que los jugadores lo disputen. Cuando el fondo llega a <b>$0.010</b>, cae una lluvia de <b>10 cofres reales</b> sobre todo el mar.</p>
+            </div>
+          </div>
+          <div class="grid g4">
+            <div class="panel card hoverlift"><div class="step-num">$</div><h3>Cada cofre: $0.001</h3><p>Abrir un cofre real suma $0.001 a tu bodega. Ábrelo con <b>E</b> o con el botón <b>ABRIR</b>: pasar por encima ya no basta.</p></div>
+            <div class="panel card hoverlift"><div class="step-num">🪙</div><h3>Lluvia de dinero</h3><p>Cada 45 segundos cae una lluvia de cofres sobre el mar. Corre a por ellos: todos los piratas ven la misma lluvia que tú.</p></div>
+            <div class="panel card hoverlift"><div class="step-num">🔥</div><h3>Botín caliente: 45 s</h3><p>Al abrir un cofre empieza el botín caliente. Durante 45 segundos <b>no puedes atracar</b>: sobrevive ese tiempo con tu oro a bordo.</p></div>
+            <div class="panel card hoverlift"><div class="step-num">💀</div><h3>Si te hunden, lo pierdes</h3><p>Al hundirte, todo el oro de tu bodega cae al mar en monedas flotantes. Cualquiera puede recogerlo: incluso tú, si vuelves a tiempo.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EL KRAKEN -->
+      <section class="block" id="kraken">
+        <div class="wrap">
+          <div class="panel violet" style="padding:26px 24px">
+            <div class="kicker">El monstruo marino</div>
+            <h2 style="margin:.3rem 0 .6rem">🐙 EL <span class="gm">KRAKEN</span></h2>
+            <p style="color:var(--ice);margin:0 0 12px">Cuatro Krakens merodean el mar. Si pasas por encima de uno, sus tentáculos te van agarrando poco a poco: cuanto más cerca y más lento vayas, más rápido te atrapa. Una vez agarrado, tienes unos <b>3 segundos</b> antes de que te hunda.</p>
+            <p style="color:var(--ice);margin:0 0 12px">La única forma de zafarte es <b>quemar una moneda</b> con la tecla <b>Q</b>: cuesta <b>$0.001</b> de tu bodega y te lanza a <b>10 nudos durante 1 segundo</b>, libre del agarre. Si no tienes monedas, no hay escape.</p>
+            <p style="color:var(--grey);margin:0">Y ojo: si el Kraken te hunde, tus monedas no se pierden en el fondo — quedan flotando, y una corriente las aleja del monstruo a la deriva. El que llegue primero se las queda.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- BARCOS RIVALES -->
+      <section class="block" id="rivales">
+        <div class="wrap">
+          <div class="sec-head">
+            <div class="kicker">No navegas solo</div>
+            <h2>BARCOS <span class="gm">RIVALES</span></h2>
+            <p>Cuatro capitanes de la IA patrullan el mar. Conócelos antes de cruzarte con ellos.</p>
+          </div>
+          <div class="grid g4">
+            <div class="panel card hoverlift"><h3>🔴 El Demonio Rojo</h3><p>Muy agresivo: sus cañones pegan muy duro y tiene mucho casco. No lo busques de frente.</p></div>
+            <div class="panel card hoverlift"><h3>🟣 El Velero Vampiro</h3><p>Rápido y te detecta desde lejos, pero tiene poco casco. Si le das primero, cae.</p></div>
+            <div class="panel card hoverlift"><h3>👻 El Barco Fantasma</h3><p>El más rápido de todos: te alcanza si vas lento. Escóndete tras las islas y te pierde.</p></div>
+            <div class="panel card hoverlift"><h3>🟠 El Cascarón Oxidado</h3><p>Lento y débil, con poco casco: botín fácil para empezar a practicar el combate.</p></div>
+          </div>
+          <p style="color:var(--grey);margin-top:16px">También surcan el mar tres barcos simulados — <b style="color:var(--ice)">La Perla Negra, la Capitana Rosa y El Tiburón</b> — y, por supuesto, los demás jugadores. Aquí todos tienen el mismo rango: no manda un título, manda lo bueno que seas navegando, disparando y sobreviviendo.</p>
+        </div>
+      </section>
+
+      <!-- VELOCIDAD Y DAÑO -->
+      <section class="block" id="velocidad">
+        <div class="wrap">
+          <div class="sec-head">
+            <div class="kicker">El velocímetro manda</div>
+            <h2>VELOCIDAD <span class="gv">Y DAÑO</span></h2>
+            <p>Tu barco no siempre corre igual: la velocidad depende de cuánto casco te quede.</p>
+          </div>
+          <div class="grid g4">
+            <div class="panel card hoverlift"><div class="step-num">5</div><h3>Nudos a casco completo</h3><p>Con el barco intacto navegas hasta 5 nudos. El velocímetro del juego te muestra la velocidad en vivo.</p></div>
+            <div class="panel card hoverlift"><div class="step-num">2,75</div><h3>Nudos con el casco destrozado</h3><p>Cada cañonazo te quita velocidad: con el casco roto apenas llegas a 2,75 nudos. Huye antes de que sea tarde.</p></div>
+            <div class="panel card hoverlift"><div class="step-num">↩</div><h3>Girar te frena</h3><p>Un giro brusco sangra velocidad: planifica la ruta y no zigzaguees si te persiguen.</p></div>
+            <div class="panel card hoverlift"><div class="step-num">🔥</div><h3>Q: 1 s a 10 nudos</h3><p>Quemar una moneda ($0.001) te dispara a 10 nudos durante 1 segundo. Úsala para escapar… o para cazar.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTROLES -->
+      <section class="block" id="controles">
+        <div class="wrap">
+          <div class="sec-head">
+            <div class="kicker">Toma el timón</div>
+            <h2><span class="gg">CONTROLES</span></h2>
+            <p>En computadora o en el móvil: el barco responde igual.</p>
+          </div>
+          <div class="grid g3" style="grid-template-columns:1fr 1fr">
+            <div class="panel card">
+              <h3>🖥️ En computadora</h3>
+              <p><b>WASD / Flechas</b> — mover el barco<br /><b>Espacio / Clic derecho</b> — disparar los cañones<br /><b>E</b> — abrir un cofre cercano<br /><b>Q</b> — quemar una moneda (10 nudos, 1 s)</p>
+            </div>
+            <div class="panel card">
+              <h3>📱 En el móvil</h3>
+              <p><b>Joystick flotante</b> — toca y arrastra en la mitad izquierda de la pantalla para dirigir el barco<br /><b>Botón DISPARAR</b> — cañonazos<br /><b>Botón ABRIR</b> — abrir cofres<br />El minimapa y los botones quedan siempre a mano.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA FINAL -->
+      <section class="block" id="zarpar">
+        <div class="wrap">
+          <div class="panel gold" style="padding:26px 24px;text-align:center">
+            <h2 style="margin:0 0 8px">¿LISTO PARA <span class="gg">ZARPAR?</span></h2>
+            <p style="color:var(--grey);margin:0 0 18px">Gratis, sin registro: elige tu nombre y entra al Mar de las Comisiones. Los cofres ya están cayendo.</p>
+            <a class="btn btn-violet" href="https://dogeton2025.github.io/ciber-pirata-mar-de-comisiones/" target="_blank" rel="noopener">⚓ Jugar ahora — es gratis</a>
+            <a class="btn btn-ghost" href="index.html" style="margin-left:8px">← Volver a Pirata Coin</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <a class="brand" href="index.html">
+              <img src="assets/logo-coin.webp" alt="Moneda dorada oficial de Pirata Coin" />
+              <span><span class="bname">PIRATA <em>COIN</em></span><small>FUTURISTIC CYBER PIRATE</small></span>
+            </a>
+            <p style="color:var(--grey);max-width:340px">Gana dinero por internet de manera directa completando tareas encargadas por la misma comunidad. Explora. Completa. Desbloquea tu recompensa.</p>
+          </div>
+          <div>
+            <h4>El juego</h4>
+            <a href="#como-se-juega">Cómo se juega</a>
+            <a href="#mar">El mar y los puertos</a>
+            <a href="#fondo">Los cofres y el Fondo del Mar</a>
+            <a href="#kraken">El Kraken</a>
+            <a href="#rivales">Barcos rivales</a>
+            <a href="#controles">Controles</a>
+          </div>
+          <div>
+            <h4>Pirata Coin</h4>
+            <a href="index.html">Página principal</a>
+            <a href="index.html#tesoro">Distribución del Tesoro</a>
+            <a href="index.html#comunidad">Grupo de la comunidad</a>
+            <a href="https://dogeton2025.github.io/ciber-pirata-mar-de-comisiones/" target="_blank" rel="noopener">Jugar ahora</a>
+          </div>
+        </div>
+        <div class="legal-line">
+          <span>© 2026 Pirata Coin · CIBER-PIRATA: MAR DE COMISIONES — guía completa del juego.</span>
+          <span class="raj" style="font-weight:700;letter-spacing:.1em;color:var(--gold)">MODO DEMO — SIN SERVIDOR REAL</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
