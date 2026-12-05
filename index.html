@@ -908,7 +908,7 @@
           <button type="button" data-app="campanas"><svg viewBox="0 0 24 24"><path d="M3 10v4a1 1 0 0 0 1 1h2l4 5V5L6 9H4a1 1 0 0 0-1 1Zm13.5 2a3.5 3.5 0 0 0-2-3.15v6.3a3.5 3.5 0 0 0 2-3.15ZM19 5.5v13a5.5 5.5 0 0 0 0-13Z"/></svg>Campañas</button>
           <button type="button" data-app="referidos"><svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4ZM8 11a4 4 0 1 0-1.5-7.85A5.98 5.98 0 0 1 8 7a5.98 5.98 0 0 1-1.5 3.85c.47.1.97.15 1.5.15Zm8 2c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4Zm-8.36.41C6.4 13.15 0 14.3 0 17v3h4v-3c0-1.8 1.66-3 3.64-3.59Z" transform="scale(0.92) translate(1,0)"/></svg>Referidos</button>
           <button type="button" data-app="perfil"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-3.34 0-10 1.67-10 5v3h20v-3c0-3.33-6.66-5-10-5Z"/></svg>Perfil</button>
-          <button type="button" data-app="admin"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm0 4a1.4 1.4 0 1 1 0 2.8A1.4 1.4 0 0 1 12 6Zm-3.5 12a3.5 3.5 0 0 1 7 0Z"/></svg>Admin</button>
+          <button type="button" data-app="admin" id="appbar-admin-btn" style="display:none"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm0 4a1.4 1.4 0 1 1 0 2.8A1.4 1.4 0 0 1 12 6Zm-3.5 12a3.5 3.5 0 0 1 7 0Z"/></svg>Admin</button>
         </div>
 
         <!-- DASHBOARD -->
@@ -1124,7 +1124,7 @@
         <!-- ADMIN -->
         <section id="app-admin" class="appview" style="display:none">
           <div class="sec-head" style="text-align:left;margin:0 0 18px">
-            <div class="kicker">Puente de mando · Acceso demo</div>
+            <div class="kicker">Puente de mando · Solo equipo autorizado</div>
             <h2 style="font-size:1.8rem">PANEL DE <span class="gm">ADMINISTRACIÓN</span></h2>
             <p>Vista de demostración del panel interno. Las filas marcadas como «ejemplo» son datos de muestra; las evidencias y movimientos de tu sesión demo sí son reales dentro de esta pestaña.</p>
           </div>
@@ -1376,6 +1376,10 @@
       document.getElementById("main-nav").classList.remove("open");
     }
     function showApp(section){
+      if (section === "admin" && !isAdminUser(S.user)){
+        toast("El panel de administración es solo para el equipo. Inicia sesión con la cuenta de administrador.", "err");
+        section = "dashboard";
+      }
       showView("view-app");
       document.querySelectorAll("#appbar button").forEach(function(b){ b.classList.toggle("active", b.dataset.app === section); });
       document.querySelectorAll(".appview").forEach(function(sv){ sv.style.display = "none"; });
@@ -1594,11 +1598,29 @@
         b.textContent = show ? "Ocultar" : "Ver";
       });
     });
+    /* =============== ACCESO ADMIN (demo) =============== */
+    /* El panel Admin está BLOQUEADO en la demo: ningún usuario puede
+       verlo ni abrirlo, ni siquiera con la cuenta de administrador.
+       En una página estática sin servidor NO se puede comprobar una
+       contraseña en secreto: tendría que ir escrita en el código
+       público de la página y cualquiera podría leerla con
+       «ver código fuente» y entrar al panel. La entrada con correo
+       y contraseña llegará con el servidor (Flask), donde la
+       comprobación se hace fuera del alcance del visitante.
+       adminVerified es la marca que solo el servidor podrá otorgar;
+       ningún flujo de esta demo puede ponerla en true. */
+    const ADMIN_EMAIL = "micheladmin@gmail.com";
+    function isAdminUser(u){ return !!u && u.role === "admin" && u.adminVerified === true; }
+    function syncAdminButton(){
+      const b = document.getElementById("appbar-admin-btn");
+      if (b) b.style.display = isAdminUser(S.user) ? "" : "none";
+    }
     function startSession(user){
       S.user = user;
       document.getElementById("nav-guest").style.display = "none";
       document.getElementById("nav-user").style.display = "flex";
       document.getElementById("nav-uname").textContent = user.name;
+      syncAdminButton();
       syncHeaderBalance();
       applyProfilePhoto();
       showApp("dashboard");
@@ -1667,6 +1689,7 @@
     document.getElementById("nav-panel").addEventListener("click", function(){ showApp("dashboard"); });
     document.getElementById("nav-logout").addEventListener("click", function(){
       S.user = null;
+      syncAdminButton();
       document.getElementById("nav-guest").style.display = "flex";
       document.getElementById("nav-user").style.display = "none";
       showView("view-home");
@@ -1691,6 +1714,7 @@
       setErr("rg-pass2-err", pass === pass2 ? "" : "Las contraseñas no coinciden."); if (pass !== pass2) ok = false;
       setErr("rg-terms-err", document.getElementById("rg-terms").checked ? "" : "Debes aceptar los Términos y la Política de privacidad."); if (!document.getElementById("rg-terms").checked) ok = false;
       if (!ok) return;
+      if (email === ADMIN_EMAIL){ setErr("rg-form-err", "Ese correo está reservado para la administración."); return; }
       if (S.accounts.some(function(a){ return a.email === email; })){ setErr("rg-form-err", "Ya existe una cuenta con este correo. Solo se permite una cuenta por correo: inicia sesión."); return; }
       if (S.accounts.some(function(a){ return a.username.toLowerCase() === username.toLowerCase(); })){ setErr("rg-form-err", "Ese nombre de usuario ya está en uso. Prueba con otro."); return; }
       setErr("rg-form-err", "");
@@ -2062,6 +2086,7 @@
       const cur = document.getElementById("pw-cur").value;
       const nw = document.getElementById("pw-new").value;
       if (S.user.guest){ setErr("pw-err", "La cuenta de invitado demo no tiene contraseña. Regístrate para tener la tuya."); return; }
+      if (isAdminUser(S.user)){ setErr("pw-err", "La contraseña de administrador no se cambia desde la demo: es la que usa el equipo para entrar."); return; }
       if (cur !== S.user.pass){ setErr("pw-err", "La contraseña actual no es correcta."); return; }
       if (nw.length < 6){ setErr("pw-err", "La nueva contraseña necesita al menos 6 caracteres."); return; }
       setErr("pw-err", "");
@@ -2077,6 +2102,7 @@
       { name: "Lucía Prado", username: "lucia_p", email: "lucia@ejemplo.com", tag: "ejemplo" }
     ];
     function renderAdmin(){
+      if (!isAdminUser(S.user)) return;
       const pendingSubs = Object.keys(S.subs).filter(function(k){ return S.subs[k].status === "pendiente"; });
       document.getElementById("ad-users").textContent = S.accounts.length + EXAMPLE_USERS.length;
       document.getElementById("ad-pending").textContent = pendingSubs.length;
