@@ -97,8 +97,8 @@ CREW_RANKS_SEED = [
 # Miembros entregados por el propietario (PDF v1.0, sección 13). Nada inventado.
 CREW_SEED = [
     ("capitan", "Michel Díaz", "Líder del Proyecto", "El Capitán marca el rumbo de Pirata Coin: la visión del proyecto, las reglas del reparto y la palabra final en cada travesía.", "miembro-capitan.jpg"),
-    ("contramaestre", "Elieser Tirado", "Desarrollo", "Mantiene el barco a flote: código, servidores y que cada misión funcione sin tormentas.", "miembro-contramaestre.jpg"),
-    ("comodoro", "Nelson Rodrigues", "Operaciones y seguridad informática", "Coordina las rutas diarias y vigila la seguridad informática de la web: que el tesoro llegue a cada pirata y a salvo.", "miembro-comodoro.jpg"),
+    ("contramaestre", "Elieser Tirado", "Operaciones", "Coordina las rutas diarias: que cada misión llegue a su puerto.", "miembro-contramaestre.jpg"),
+    ("comodoro", "Nelson Rodríguez", "Desarrollo y seguridad informática", "Mantiene el barco a flote: código, servidores y que cada misión funcione sin tormentas. Vigila la seguridad informática de la web: que el tesoro llegue a cada pirata y a salvo.", "miembro-comodoro.jpg"),
     ("almirante", "Reinier Jomarrón", "Comunidad", "La voz de la tripulación: comunidad, referidos y que ningún pirata navegue solo.", "miembro-almirante.jpg"),
 ]
 
