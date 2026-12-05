@@ -401,6 +401,11 @@
         border:1px solid rgba(245,184,46,.45); box-shadow:0 0 18px rgba(245,184,46,.18); transition:box-shadow .15s ease; }
       .ad-slot:hover{ box-shadow:0 0 26px rgba(245,184,46,.4); }
       .ad-slot img{ display:block; width:468px; max-width:100%; height:auto; }
+      /* Banners anchos 728x90 a todo lo ancho del panel de publicidad */
+      .ad-wide{ display:flex; flex-direction:column; gap:16px; align-items:center; margin-top:20px; }
+      .ad-wide a{ display:block; line-height:0; border-radius:8px; overflow:hidden; border:1px solid rgba(245,184,46,.45); box-shadow:0 0 18px rgba(245,184,46,.18); max-width:100%; }
+      .ad-wide a:hover{ box-shadow:0 0 26px rgba(245,184,46,.4); }
+      .ad-wide img{ display:block; width:728px; max-width:100%; height:auto; }
       .ad-note{ color:var(--grey); font-size:.92rem; max-width:560px; margin:16px auto 0; }
       .ad-note b{ color:#ffd76a; }
       .ad-layout{ display:grid; grid-template-columns:1fr; gap:20px; align-items:center; margin-top:6px; }
@@ -561,6 +566,14 @@
               </div>
               <a class="ad-side ad-side-r" href="https://teaserfast.ru/u/Michelino" target="_blank" rel="sponsored noopener" aria-label="TeaserFast — promoción pagada (se abre en una pestaña nueva)">
                 <img src="assets/banner-teasefast.webp" width="240" height="427" alt="Banner publicitario de TeaserFast: gana rublos gratis solo por ver anuncios en tu navegador web, disponible para Chrome" loading="lazy" />
+              </a>
+            </div>
+            <div class="ad-wide">
+              <a href="https://faucetpay.io/r/640893" target="_blank" rel="sponsored noopener" aria-label="FaucetPay — Plinko, Crash, Mines y más (se abre en una pestaña nueva)">
+                <img src="assets/banner-faucetpay-728x90.gif" width="728" height="90" alt="FaucetPay - Plinko, Crash, Mines y más" loading="lazy" />
+              </a>
+              <a href="https://faucetpay.io/r/640893" target="_blank" rel="sponsored noopener" aria-label="FaucetPay — Una wallet, más de 20 monedas (se abre en una pestaña nueva)">
+                <img src="assets/banner-faucetpay-wallet-728x90.gif" width="728" height="90" alt="FaucetPay - Una wallet, más de 20 monedas" loading="lazy" />
               </a>
             </div>
           </div>
